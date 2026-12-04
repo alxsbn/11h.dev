@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<title>Multi-label Classification Problems with Large Language Models</title>
+<meta content="Multi-label text classification with an LLM: few-shot, token costs, metrics and production. Alexis Blandin and Martin Labenne, Jolimoi." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<script src="/assets/app-theme.js"></script>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  :root {
+    --bg: #FAF9F6;
+    --paper: #F3EFE8;
+    --ink: #1F1B18;
+    --muted: #6E655D;
+    --line: #DDD6CC;
+    --accent: #A9472F;
+    --mark: #F3DCC4;
+    --in: #9C9187;
+    --pol: #3E6A95;
+    --eco: #A86F1E;
+    --spo: #4C7A47;
+    --ent: #8A4F7D;
+    --serif: "Spectral", Georgia, serif;
+    --mono: "JetBrains Mono", "IBM Plex Mono", Menlo, monospace;
+    --vh: 100svh;
+    --bg-rgb: 250, 249, 246;
+    --on-accent: #FFFFFF;
+    --code-c: #8A8076;
+    --code-s: #7B4A1F;
+    --shadow: rgba(31, 27, 24, .06);
+    color-scheme: light;
+  }
+  /* Thème sombre aligné sur le site et sur le socle apps/longread. */
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      color-scheme: dark;
+      --bg: #1A1A1A; --bg-rgb: 26, 26, 26; --paper: #252321; --ink: #EDE8E1; --muted: #A89F95;
+      --line: #3A3531; --accent: #E0806A; --mark: #4B3427; --in: #7A7168; --on-accent: #1A1A1A;
+      --pol: #7EA6D0; --eco: #D49B4C; --spo: #88B381; --ent: #C38DB7;
+      --code-c: #8F867C; --code-s: #D6A473; --shadow: rgba(0, 0, 0, .35);
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #1A1A1A; --bg-rgb: 26, 26, 26; --paper: #252321; --ink: #EDE8E1; --muted: #A89F95;
+    --line: #3A3531; --accent: #E0806A; --mark: #4B3427; --in: #7A7168; --on-accent: #1A1A1A;
+    --pol: #7EA6D0; --eco: #D49B4C; --spo: #88B381; --ent: #C38DB7;
+    --code-c: #8F867C; --code-s: #D6A473; --shadow: rgba(0, 0, 0, .35);
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 20px/1.7 var(--serif); -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration-color: var(--accent); text-underline-offset: 4px; }
+  h1, h2, h3, p { margin: 0; font-weight: 400; }
+  strong { font-weight: 600; }
+  .muted { color: var(--muted); }
+  .accent { color: var(--accent); }
+
+  /* ---------- Bandeau fixe ---------- */
+  #bar {
+    position: fixed; inset: 0 0 auto 0; z-index: 20;
+    display: flex; justify-content: space-between; align-items: center; gap: 16px;
+    height: 52px; padding: 0 24px;
+    background: rgba(var(--bg-rgb),.92); backdrop-filter: blur(6px);
+    border-bottom: 1px solid var(--line);
+    font-size: 16px; transform: translateY(-100%); transition: transform .35s ease;
+  }
+  #bar.show { transform: none; }
+  #bar .t { font-style: italic; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  #bar .c { color: var(--accent); white-space: nowrap; letter-spacing: .04em; }
+  #bar .p { position: absolute; left: 0; bottom: -1px; height: 2px; width: 0; background: var(--accent); }
+
+  /* ---------- Ouverture ---------- */
+  .hero { position: relative; height: var(--vh); min-height: 560px; overflow: hidden; }
+  .hero img, .chapter img {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover;
+    transform: scale(var(--z, 1.05)); will-change: transform;
+  }
+  .hero .veil {
+    position: absolute; inset: 0;
+    background: linear-gradient(0deg, rgba(var(--bg-rgb),1) 0%, rgba(var(--bg-rgb),.96) 45%, rgba(var(--bg-rgb),.7) 66%, rgba(var(--bg-rgb),0) 92%);
+  }
+  .hero .inner {
+    position: absolute; left: 0; right: 0; bottom: 0;
+    max-width: 1100px; margin: 0 auto; padding: 0 32px 9vh;
+  }
+  .kicker { font-size: 15px; letter-spacing: .16em; text-transform: uppercase; color: var(--accent); margin-bottom: 18px; }
+  .hero h1 { font-size: clamp(54px, 9vw, 128px); line-height: .98; letter-spacing: -.01em; }
+  .hero .lede { font-size: clamp(21px, 2.1vw, 27px); line-height: 1.45; font-style: italic; color: var(--muted); max-width: 760px; margin-top: 28px; }
+  .hero .by { margin-top: 30px; font-size: 17px; }
+  .hero .by span { color: var(--muted); }
+  .scroll-cue { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); font-size: 14px; color: var(--muted); font-style: italic; animation: bob 2.2s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translate(-50%, 6px); } }
+
+  /* ---------- Prose ---------- */
+  .prose { max-width: 680px; margin: 0 auto; padding: 0 24px; }
+  .prose p { margin: 0 0 1.15em; }
+  .prose p.first::first-letter { float: left; font-size: 4.3em; line-height: .82; padding: .08em .1em 0 0; color: var(--accent); }
+  .prose h3 { font-size: 26px; margin: 1.6em 0 .5em; }
+  .prose ul { padding: 0; list-style: none; margin: 0 0 1.2em; }
+  .prose li { position: relative; padding-left: 28px; margin-bottom: .45em; }
+  .prose li::before { content: "–"; position: absolute; left: 0; color: var(--accent); }
+  .gap { height: 14vh; }
+  .gap.s { height: 8vh; }
+
+  .pull {
+    max-width: 728px; margin: 12vh auto; padding: 0 24px;
+    font-size: clamp(32px, 4vw, 50px); line-height: 1.15; text-align: left;
+  }
+  .pull .accent { display: block; }
+
+  /* Révélation au défilement */
+  .js .reveal { opacity: 0; transform: translateY(26px); transition: opacity .9s ease, transform .9s ease; }
+  .js .reveal.in { opacity: 1; transform: none; }
+  .js .reveal.d1 { transition-delay: .12s; } .js .reveal.d2 { transition-delay: .24s; } .js .reveal.d3 { transition-delay: .36s; }
+
+  /* ---------- Chapitres ---------- */
+  .chapter { position: relative; height: 115vh; overflow: hidden; margin: 10vh 0 8vh; }
+  .chapter img { transform-origin: var(--focus, 50% 50%); }
+  .chapter .veil { position: absolute; inset: 0; background: linear-gradient(90deg, rgba(var(--bg-rgb),.97) 0%, rgba(var(--bg-rgb),.88) 38%, rgba(var(--bg-rgb),.1) 78%); }
+  .chapter .label { position: sticky; top: 0; height: var(--vh); display: flex; flex-direction: column; justify-content: center; padding: 0 8vw; }
+  .chapter .num { font-size: 16px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin-bottom: 10px; }
+  .chapter h2 { font-size: clamp(48px, 7.5vw, 104px); line-height: 1; }
+  .chapter .sub { font-size: clamp(19px, 1.8vw, 24px); font-style: italic; color: var(--muted); margin-top: 18px; max-width: 520px; }
+
+  /* ---------- Scrollytelling ---------- */
+  .scrolly { position: relative; display: grid; grid-template-columns: minmax(0, 42fr) minmax(0, 58fr); margin: 6vh 0; }
+  .scrolly .steps { grid-column: 1; grid-row: 1; padding: 0 3vw 0 6vw; position: relative; z-index: 2; }
+  .scrolly .sticky { grid-column: 2; grid-row: 1; position: sticky; top: 0; height: var(--vh); display: flex; align-items: center; justify-content: center; padding: 70px 5vw 30px 2vw; }
+  .step { min-height: 85vh; display: flex; align-items: center; }
+  .step:first-child { margin-top: 10vh; }
+  .step:last-child { margin-bottom: 25vh; }
+  .step .box {
+    max-width: 440px; padding: 26px 28px; background: var(--bg);
+    border: 1px solid var(--line); border-radius: 6px; font-size: 19px; line-height: 1.6;
+    opacity: .35; transition: opacity .4s;
+  }
+  .step.is-active .box { opacity: 1; box-shadow: 0 6px 24px var(--shadow); }
+  .graphic { width: 100%; max-width: 760px; }
+
+  /* Rayons (étiquettes) */
+  .chip { display: inline-block; padding: 3px 14px 5px; border-radius: 999px; color: var(--on-accent); font-size: .9em; line-height: 1.3; }
+  .chip.pol { background: var(--pol); } .chip.eco { background: var(--eco); }
+  .chip.spo { background: var(--spo); } .chip.ent { background: var(--ent); }
+
+  .q-card { background: var(--paper); border-radius: 10px; padding: 46px 44px; }
+  .q-src { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-bottom: 14px; }
+  .q-text { font-size: clamp(26px, 2.6vw, 38px); line-height: 1.25; font-style: italic; min-height: 2.6em; transition: opacity .35s; }
+  .q-text.fade { opacity: 0; }
+  .shelves { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 36px; }
+  .shelf {
+    border: 2px solid var(--line); border-radius: 8px; padding: 18px 8px; text-align: center;
+    font-size: 18px; color: var(--muted); background: var(--bg);
+    transition: background-color .45s, color .45s, border-color .45s, transform .45s;
+  }
+  .shelf.lit { color: var(--on-accent); transform: translateY(-6px); }
+  .shelf.lit[data-l="pol"] { background: var(--pol); border-color: var(--pol); }
+  .shelf.lit[data-l="eco"] { background: var(--eco); border-color: var(--eco); }
+  .q-note { margin-top: 28px; font-size: 22px; min-height: 1.6em; color: var(--accent); transition: opacity .35s; }
+
+  /* Combinaisons */
+  .combos { background: var(--paper); border-radius: 10px; padding: 46px 48px; }
+  .c-row { display: flex; align-items: baseline; gap: 18px; }
+  .c-label { font-size: 15px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+  .c-k { font-size: 54px; line-height: 1; }
+  .c-n { font-size: clamp(64px, 8vw, 124px); line-height: 1; color: var(--accent); margin: 10px 0 34px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .c-bar { height: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; overflow: hidden; margin: 12px 0 10px; }
+  .c-bar i { display: block; height: 100%; width: 100%; background: var(--ink); transition: width .9s cubic-bezier(.2,.7,.2,1); }
+  .c-pct { font-size: 30px; }
+  .c-foot { font-size: 14px; color: var(--muted); font-style: italic; margin-top: 8px; }
+
+  /* Tokens */
+  .tokens { background: var(--paper); border-radius: 10px; padding: 40px 44px; }
+  .balance { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; margin-bottom: 34px; transition: opacity .5s; }
+  .balance .sq { width: 30px; height: 30px; border-radius: 4px; display: inline-block; margin-right: 6px; }
+  .balance .sq.in { background: var(--in); } .balance .sq.out { background: var(--accent); }
+  .balance .eq { font-size: 34px; color: var(--muted); }
+  .balance .cap { font-size: 16px; color: var(--muted); width: 100%; }
+  .t-row { display: grid; grid-template-columns: 170px 1fr; gap: 16px; align-items: center; margin: 18px 0; opacity: 0; transform: translateX(-10px); transition: opacity .5s, transform .5s; }
+  .t-row.on { opacity: 1; transform: none; }
+  .t-row.dim { opacity: .3; }
+  .t-row .n { font-size: 19px; line-height: 1.25; }
+  .t-row .n small { display: block; font-size: 14px; color: var(--muted); font-style: italic; }
+  .t-bars { display: flex; gap: 5px; height: 34px; }
+  .t-bars i { display: block; height: 100%; width: 0; border-radius: 3px; transition: width 1s cubic-bezier(.2,.7,.2,1); }
+  .t-bars i.in { background: var(--in); } .t-bars i.out { background: var(--accent); }
+  .t-legend { display: flex; gap: 22px; font-size: 14px; color: var(--muted); margin-top: 22px; flex-wrap: wrap; }
+  .t-legend b { display: inline-block; width: 14px; height: 14px; border-radius: 2px; vertical-align: -1px; margin-right: 6px; }
+
+  /* Code */
+  pre {
+    margin: 0; background: var(--paper); border-radius: 8px; padding: 26px 28px;
+    font: 15px/1.6 var(--mono); color: var(--ink); overflow-x: auto; white-space: pre;
+  }
+  pre .ln { display: block; padding: 0 6px; margin: 0 -6px; border-radius: 3px; transition: background-color .35s, opacity .35s; }
+  pre .c { color: var(--code-c); font-style: italic; }
+  pre .s { color: var(--code-s); }
+  pre .k { color: var(--accent); font-weight: 600; }
+  pre .hl { background: var(--mark); }
+  .graphic pre { font-size: clamp(11px, 1.05vw, 15px); }
+  .graphic pre.focus .ln { opacity: .4; }
+  .graphic pre.focus .ln.hl { opacity: 1; }
+  figure { margin: 2em 0; }
+  .wide { max-width: 860px; margin: 2.2em auto; padding: 0 24px; }
+  figcaption { font-size: 15px; color: var(--muted); font-style: italic; margin-top: 10px; }
+
+  /* Tableau */
+  table { border-collapse: collapse; width: 100%; font-size: 16px; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { font-weight: 600; font-size: 13px; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+  td.b, th.b { text-align: center; font-family: var(--mono); }
+  td.one { color: var(--accent); font-weight: 600; }
+  td.t { font-style: italic; }
+  .tablewrap { overflow-x: auto; }
+
+  /* Pipeline et cascade */
+  .flow { display: flex; align-items: stretch; gap: 0; }
+  .flow .box { flex: 1; border: 1.5px solid var(--ink); border-radius: 6px; padding: 18px 20px; background: var(--bg); }
+  .flow .box h4 { margin: 0 0 6px; font-size: 20px; font-weight: 600; }
+  .flow .box p { margin: 0; font-size: 16px; line-height: 1.45; color: var(--muted); }
+  .flow .arr { width: 42px; display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 26px; }
+  .stack { display: flex; flex-direction: column; gap: 12px; flex: 1.2; }
+  .flow.cascade { align-items: center; }
+
+  /* Métriques */
+  .metrics { background: var(--paper); border-radius: 10px; padding: 40px 44px; }
+  .m-truth { display: grid; grid-template-columns: 90px 1fr; gap: 14px 18px; align-items: center; margin-bottom: 34px; font-size: 20px; }
+  .m-truth .w { font-style: italic; color: var(--muted); font-size: 17px; }
+  .m-truth .chips { display: flex; gap: 10px; }
+  .verdicts { display: grid; grid-template-columns: repeat(2, 1fr); gap: 26px 30px; }
+  .verdict { border-top: 2px solid var(--ink); padding-top: 12px; opacity: .15; transition: opacity .5s; }
+  .verdict.on { opacity: 1; }
+  .verdict h4 { margin: 0; font-size: 17px; font-weight: 600; }
+  .verdict .v { font-size: 56px; line-height: 1.05; margin: 4px 0; }
+  .verdict p { margin: 0; font-size: 15px; color: var(--muted); line-height: 1.4; }
+
+  dl.avg { display: grid; grid-template-columns: 120px 1fr; gap: 8px 18px; margin: 0 0 1.4em; }
+  dl.avg dt { font-family: var(--mono); font-size: 17px; color: var(--accent); padding-top: 3px; }
+  dl.avg dd { margin: 0; }
+
+  /* Fin */
+  .end { border-top: 1px solid var(--line); margin-top: 14vh; padding: 56px 24px 90px; }
+  .end .prose { font-size: 16px; color: var(--muted); }
+  .end .prose p { margin-bottom: .8em; }
+
+  /* ---------- Mobile ---------- */
+  @media (max-width: 900px) {
+    body { font-size: 18px; }
+    .scrolly { display: block; }
+    .scrolly .sticky { position: sticky; top: 0; height: var(--vh); padding: 66px 16px 16px; z-index: 1; align-items: flex-start; }
+    .graphic pre { font-size: 10.5px; white-space: pre-wrap; padding: 16px 16px; }
+    td.t { min-width: 210px; }
+    .scrolly .steps { margin-top: calc(-1 * var(--vh)); padding: 0 16px; }
+    .step { min-height: 95vh; align-items: flex-end; padding-bottom: 3vh; }
+    .step:last-child { margin-bottom: 0; }
+    .step .box { padding: 16px 18px; font-size: 16px; line-height: 1.5; }
+    .step:first-child { margin-top: 60vh; }
+    .step .box { opacity: 1; max-width: none; background: rgba(var(--bg-rgb),.96); font-size: 17px; }
+    .step:not(.is-active) .box { opacity: .9; }
+    .q-card, .combos, .tokens, .metrics { padding: 26px 22px; }
+    .shelves { grid-template-columns: repeat(2, 1fr); }
+    .t-row { grid-template-columns: 110px 1fr; }
+    .verdict .v { font-size: 40px; }
+    .flow { flex-direction: column; }
+    .flow .arr { width: auto; height: 34px; transform: rotate(90deg); }
+    .chapter .label { padding: 0 24px; }
+    .hero .inner { padding: 0 22px 10vh; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .js .reveal { opacity: 1; transform: none; transition: none; }
+    .hero img, .chapter img { transform: none !important; }
+    .scroll-cue { animation: none; }
+  }
+</style>
+</head>
+<body>
+<header aria-hidden="true" id="bar"><span class="t">Multi-label Classification Problems with Large Language Models</span>
+<span class="c" id="barChapter"></span>
+<span class="p" id="barProgress"></span></header>
+<!-- ======================= OUVERTURE ======================= -->
+<section class="hero" data-chapter="" id="hero">
+<img alt="White atrium of a multi-story library, shelves and staircases" data-zoom="hero" src="assets/bibliotheque.jpg"/>
+<div class="veil"></div>
+<div class="inner">
+<div class="kicker">Jolimoi Tech · Long read</div>
+<h1 style="font-size:clamp(40px, 5.4vw, 80px)">Multi-label Classification Problems with Large Language Models</h1>
+<p class="lede">Sorting a text into several categories at once used to take masses of annotated data and a model to train. An LLM and a few examples shorten the road. They do not spare you from measuring.</p>
+<p class="by">By Alexis Blandin <span>and</span> Martin Labenne <span>· 10 min read</span></p>
+</div>
+<div class="scroll-cue">Scroll down</div>
+</section>
+<div class="gap s"></div>
+<div class="prose" data-chapter="Introduction">
+<p class="first reveal">In a library, a book takes up only one spot on the shelf. In the catalog, it can take up several: an essay on public debt files under politics and under economics. And some books fit none of the planned boxes.</p>
+<p class="reveal">Text data poses the same problem. A customer review, a support ticket, a news story rarely deal with a single topic. Labeling them is multi-label classification: assigning each text zero, one or several labels. The problem shows up everywhere, from social media tagging to medical diagnosis, through news article categorization and product recommendation.</p>
+<p class="reveal">We took another road than training a model: handing the sorting to a large language model. The shortcut is real. It has a price, and it moves rigor more than it removes it.</p>
+</div>
+<!-- Scrolly : deux dépêches -->
+<section class="scrolly" data-chapter="Introduction" data-graphic="question">
+<div class="sticky">
+<div class="graphic">
+<div class="q-card">
+<div class="q-src">News story</div>
+<p class="q-text" id="qText">“Election debate highlights key economic policies.”</p>
+<div class="shelves">
+<div class="shelf" data-l="pol">Politics</div>
+<div class="shelf" data-l="eco">Economy</div>
+<div class="shelf" data-l="spo">Sports</div>
+<div class="shelf" data-l="ent">Entertainment</div>
+</div>
+<p class="q-note" id="qNote"></p>
+</div>
+</div>
+</div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">Take this news story. Four shelves are open: politics, economy, sports and entertainment. Where does it go?</div></div>
+<div class="step" data-step="2"><div class="box">A first reader files it under <span class="chip pol">politics</span>: it is an election debate.</div></div>
+<div class="step" data-step="3"><div class="box">A second files it under <span class="chip eco">economy</span>: the debate is about economic policy. Both are right. The story goes on two shelves.</div></div>
+<div class="step" data-step="4"><div class="box">Another story, another case. None of the four shelves fits. Empty is an answer, and a classifier must know how to give it.</div></div>
+<div class="step" data-step="5"><div class="box">That is the whole difference between multi-class and multi-label. In multi-class, each text gets exactly one label. In multi-label, it gets zero, one or several, and their number varies from one text to the next.</div></div>
+</div>
+</section>
+<div class="prose">
+<p class="reveal">Labels are not independent. A text filed under politics is more likely to also be filed under economy than under entertainment: the presence of one label changes the probability of the others. A good model learns these links on top of each label.</p>
+<p class="reveal">These labels are written in two ways: a list per text, or one binary column per label, set to 1 when the label applies. The second form is the one measurement tools expect.</p>
+</div>
+<figure class="wide reveal">
+<div class="tablewrap">
+<table>
+<thead><tr><th>Text</th><th>List</th><th class="b">Pol.</th><th class="b">Eco.</th><th class="b">Sports</th><th class="b">Ent.</th></tr></thead>
+<tbody>
+<tr><td class="t">Government passes new healthcare reform.</td><td><span class="chip pol">politics</span></td><td class="b one">1</td><td class="b">0</td><td class="b">0</td><td class="b">0</td></tr>
+<tr><td class="t">Stock market hits new highs amid economic boom.</td><td><span class="chip eco">economy</span></td><td class="b">0</td><td class="b one">1</td><td class="b">0</td><td class="b">0</td></tr>
+<tr><td class="t">Celebrity singer releases new music video.</td><td><span class="chip ent">entertainment</span></td><td class="b">0</td><td class="b">0</td><td class="b">0</td><td class="b one">1</td></tr>
+<tr><td class="t">Local sports team wins championship game.</td><td><span class="chip spo">sports</span></td><td class="b">0</td><td class="b">0</td><td class="b one">1</td><td class="b">0</td></tr>
+<tr><td class="t">Election debate highlights key economic policies.</td><td><span class="chip pol">politics</span> <span class="chip eco">economy</span></td><td class="b one">1</td><td class="b one">1</td><td class="b">0</td><td class="b">0</td></tr>
+<tr><td class="t">AI will take on the world.</td><td class="muted">[ ]</td><td class="b">0</td><td class="b">0</td><td class="b">0</td><td class="b">0</td></tr>
+</tbody>
+</table>
+</div>
+<figcaption>The same dataset, written as lists and as binary columns.</figcaption>
+</figure>
+<div class="prose">
+<p class="reveal">The difficulty lies in the arithmetic.</p>
+</div>
+<!-- Scrolly : explosion combinatoire -->
+<section class="scrolly" data-chapter="Introduction" data-graphic="combos">
+<div class="sticky">
+<div class="graphic">
+<div class="combos">
+<div class="c-row"><span class="c-k" id="cK">4</span><span class="c-label">labels</span></div>
+<div class="c-n" id="cN">16</div>
+<div class="c-label">possible combinations</div>
+<div style="height:34px"></div>
+<div class="c-label">Share covered by 500 examples, at best</div>
+<div class="c-bar"><i id="cBar"></i></div>
+<div class="c-pct" id="cPct">100%</div>
+<div class="c-foot">If every example fell into a different combination.</div>
+</div>
+</div>
+</div>
+<div class="steps">
+<div class="step" data-step="4"><div class="box">With 4 labels, a text can get 16 combinations, from the empty set to all four at once. With 500 annotated examples, each one can be seen several times.</div></div>
+<div class="step" data-step="8"><div class="box">Each added label doubles that number. At 8 labels, there are 256 combinations.</div></div>
+<div class="step" data-step="12"><div class="box">At 12, it goes up to 4,096. Even in the best case, 500 examples cover only one in eight.</div></div>
+<div class="step" data-step="20"><div class="box">At 20 labels, more than a million. The label matrix empties out: most combinations have no example, and rare labels have too few for a model to learn them.</div></div>
+</div>
+</section>
+<div class="prose">
+<p class="reveal">Training a model then takes a large amount of annotated data. The practical question becomes: what do you do when you have neither that data nor the means to produce it?</p>
+</div>
+<!-- ======================= RAYON 1 ======================= -->
+<section class="chapter" data-chapter="Shelf 1 · The old road" style="--focus: 50% 50%;">
+<img alt="Wooden drawers of an old library card catalog" data-zoom="chapter" src="assets/r1-fichier.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">Shelf 1</div>
+<h2 class="reveal d1">The old road</h2>
+<p class="sub reveal d2">What a hand-trained classifier costs.</p>
+</div>
+</section>
+<div class="prose" data-chapter="Shelf 1 · The old road">
+<p class="reveal">The classic answer goes through a natural language processing project, NLP, in three steps.</p>
+</div>
+<figure class="wide">
+<div class="flow">
+<div class="box reveal"><h4>Preprocessing</h4><p>Lowercasing, removing punctuation and digits, stemming or lemmatization.</p></div>
+<div class="arr reveal d1">→</div>
+<div class="box reveal d1"><h4>Features</h4><p>Bag of words, n-grams.</p></div>
+<div class="arr reveal d2">→</div>
+<div class="box reveal d2"><h4>Model</h4><p>Model choice, hyperparameter tuning, validation.</p></div>
+</div>
+</figure>
+<div class="prose" data-chapter="Shelf 1 · The old road">
+<p class="reveal">Each step takes expertise, and multi-label adds two difficulties.</p>
+<p class="reveal"><strong>Imbalance.</strong> Some labels show up everywhere, others almost never. The wider the gap, the harder training gets.</p>
+<p class="reveal"><strong>Correlation.</strong> Labels depend on one another, and the model has to learn those dependencies on top of the labels themselves.</p>
+<p class="reveal">From preprocessing to validation, the road eats time and resources before the first useful prediction.</p>
+</div>
+<!-- ======================= RAYON 2 ======================= -->
+<section class="chapter" data-chapter="Shelf 2 · The shortcut" style="--focus: 50% 50%;">
+<img alt="A ladder leaning against tall shelves, between two columns" data-zoom="chapter" src="assets/r2-echelle.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">Shelf 2</div>
+<h2 class="reveal d1">The shortcut</h2>
+<p class="sub reveal d2">An already trained model, an API, a few examples.</p>
+</div>
+</section>
+<div class="prose" data-chapter="Shelf 2 · The shortcut">
+<p class="reveal">Large language models change the equation. Trained on huge volumes of text, they summarize, translate and analyze sentiment in most languages. Classifying a text is within their skills, for three reasons.</p>
+<p class="reveal"><strong>Simple.</strong> Providers expose an API you can call from any language. No machine learning expertise needed, and the text does not even need preprocessing.</p>
+<p class="reveal"><strong>Cheaper.</strong> The best language models are neural networks, which run fast on GPUs. Setting up an equipped instance, in the cloud or on premises, weighs down deployment and operations. For short texts, paying a provider for inference by the token, a fragment of a word, often comes out cheaper.</p>
+<p class="reveal"><strong>Tunable.</strong> One or two examples slipped into the instructions are enough to raise the quality of predictions.</p>
+<p class="reveal">That leaves the usual objection: an LLM would never answer the same thing twice. True in general, and rare on a simple classification task. The OpenAI API also lets you pin down the randomness.</p>
+</div>
+<figure class="wide reveal" style="max-width:728px">
+<pre><span class="c"># pin down randomness as far as the API allows</span>
+temperature=<span class="k">0</span>,
+seed=<span class="k">424242</span>,</pre>
+</figure>
+<div class="prose" data-chapter="Shelf 2 · The shortcut">
+<p class="reveal">The result becomes almost deterministic. For classification, almost is enough.</p>
+</div>
+<p class="pull reveal">No training set.<span class="accent">A test set, always.</span></p>
+<div class="prose" data-chapter="Shelf 2 · The shortcut">
+<p class="reveal">The LLM spares you from training a model. It does not spare you from checking that it classifies your own texts well. For multi-label, a good test set:</p>
+<ul>
+<li class="reveal">reflects the real complexity of the use case, in a consistent format;</li>
+<li class="reveal">covers label combinations, including no label at all;</li>
+<li class="reveal">follows the real-world distribution when you know it;</li>
+<li class="reveal">holds at least a few hundred examples, and more with each added label.</li>
+</ul>
+<p class="reveal">Refreshing it with fresh data lets you track quality under real conditions, on texts the prompt has never seen.</p>
+</div>
+<!-- ======================= RAYON 3 ======================= -->
+<section class="chapter" data-chapter="Shelf 3 · The price of a thought" style="--focus: 50% 50%;">
+<img alt="Engraving of readers absorbed under library lamps" data-zoom="chapter" src="assets/r3-lecteurs.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">Shelf 3</div>
+<h2 class="reveal d1">The price of a thought</h2>
+<p class="sub reveal d2">Every word the model writes is paid for, in money and in time.</p>
+</div>
+</section>
+<div class="prose" data-chapter="Shelf 3 · The price of a thought">
+<p class="reveal">Since LLMs arrived, prompting techniques keep multiplying: few-shot, chain of thought, tree of thoughts, and a new one every month. They do not use the same number of tokens, and that number decides cost and latency.</p>
+</div>
+<!-- Scrolly : tokens -->
+<section class="scrolly" data-chapter="Shelf 3 · The price of a thought" data-graphic="tokens">
+<div class="sticky">
+<div class="graphic">
+<div class="tokens">
+<div class="balance" id="tBalance"><span><i class="sq in"></i><i class="sq in"></i><i class="sq in"></i><i class="sq in"></i></span>
+<span class="eq">=</span>
+<span><i class="sq out"></i></span>
+<span class="cap">4 tokens read cost as much as 1 token written</span></div>
+<div class="t-row" data-row="cot"><div class="n">Chain of thought<small>reasons step by step</small></div><div class="t-bars"><i class="in" data-w="14"></i><i class="out" data-w="46"></i></div></div>
+<div class="t-row" data-row="tot"><div class="n">Tree of thoughts<small>several experts debate</small></div><div class="t-bars"><i class="in" data-w="20"></i><i class="out" data-w="78"></i></div></div>
+<div class="t-row" data-row="fs"><div class="n">Few-shot<small>examples, short answer</small></div><div class="t-bars"><i class="in" data-w="46"></i><i class="out" data-w="5"></i></div></div>
+<div class="t-legend"><span><b style="background:var(--in)"></b>input</span><span><b style="background:var(--accent)"></b>output</span><span><em>a diagram, not a measurement</em></span></div>
+</div>
+</div>
+</div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">One rule first. Providers bill roughly a quarter of the cost to input tokens and three quarters to output tokens. Four words read cost as much as one word written, and every word written takes time.</div></div>
+<div class="step" data-step="2"><div class="box"><strong>Chain of thought</strong> asks the model to reason step by step (“Let's think step by step”). It writes out its reasoning before answering: lots of output.</div></div>
+<div class="step" data-step="3"><div class="box"><strong>Tree of thoughts</strong> has several imaginary experts debate. Each writes a step, shares it, and leaves the discussion if wrong. The output grows longer still.</div></div>
+<div class="step" data-step="4"><div class="box"><strong>Few-shot</strong> works the other way around: short instructions, a few question-answer pairs as examples, then the text to process. The input grows, the output shrinks to a list of labels.</div></div>
+<div class="step" data-step="5"><div class="box">For classification, few-shot wins: you pay for the examples at the input rate and save on output. Chain of thought and tree of thoughts remain an option when neither budget nor latency matters.</div></div>
+</div>
+</section>
+<!-- ======================= RAYON 4 ======================= -->
+<section class="chapter" data-chapter="Shelf 4 · The classifier" style="--focus: 50% 50%;">
+<img alt="An aisle of shelves with neatly arranged books" data-zoom="chapter" src="assets/r4-rayonnages.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">Shelf 4</div>
+<h2 class="reveal d1">The classifier</h2>
+<p class="sub reveal d2">A few dozen lines of Python.</p>
+</div>
+</section>
+<div class="prose" data-chapter="Shelf 4 · The classifier">
+<p class="reveal">The classifier relies on the OpenAI API. It picks between zero and four labels: sports, politics, economy and entertainment. It all comes down to the message stack sent to the model.</p>
+</div>
+<!-- Scrolly : prompt few-shot -->
+<section class="scrolly" data-chapter="Shelf 4 · The classifier" data-graphic="prompt">
+<div class="sticky">
+<div class="graphic">
+<pre id="pCode"><span class="ln">messages = [</span><span class="ln" data-g="sys">  {<span class="s">"role"</span>: <span class="s">"system"</span>, <span class="s">"content"</span>:</span><span class="ln" data-g="sys">    <span class="s">"You are a multi-label classifier. Return the tags as a "</span></span><span class="ln" data-g="sys">    <span class="s">"list separated by commas. If no tags apply, return nothing. "</span></span><span class="ln" data-g="sys">    <span class="s">"Available tags: sports, politics, economy, entertainment."</span>},</span><span class="ln"> </span><span class="ln" data-g="ex1"><span class="c">  # example 1: two labels</span></span><span class="ln" data-g="ex1">  {<span class="s">"role"</span>: <span class="s">"user"</span>,</span><span class="ln" data-g="ex1">   <span class="s">"content"</span>: <span class="s">"Text: 'Election debate highlights key economic policies.'"</span>},</span><span class="ln" data-g="ex1">  {<span class="s">"role"</span>: <span class="s">"assistant"</span>, <span class="s">"content"</span>: <span class="s">"Tags:politics,economy"</span>},</span><span class="ln"> </span><span class="ln" data-g="ex2"><span class="c">  # example 2: no label</span></span><span class="ln" data-g="ex2">  {<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: <span class="s">"Text: 'AI will take on the world.'"</span>},</span><span class="ln" data-g="ex2">  {<span class="s">"role"</span>: <span class="s">"assistant"</span>, <span class="s">"content"</span>: <span class="s">"Tags:"</span>},</span><span class="ln"> </span><span class="ln" data-g="txt"><span class="c">  # the text to classify</span></span><span class="ln" data-g="txt">  {<span class="s">"role"</span>: <span class="s">"user"</span>, <span class="s">"content"</span>: <span class="k">f</span><span class="s">"Text: '{content_txt}'"</span>},</span><span class="ln">]</span></pre>
+</div>
+</div>
+<div class="steps">
+<div class="step" data-step="sys"><div class="box">The system prompt describes the task, the output format and the allowed labels. It also says what to do when nothing applies: answer nothing.</div></div>
+<div class="step" data-step="ex1"><div class="box">The first example shows a story with two labels, and the exact shape of the expected answer: a prefix, then a comma-separated list.</div></div>
+<div class="step" data-step="ex2"><div class="box">The second shows the empty case. An answer with no label is allowed, and the model sees it written in black and white.</div></div>
+<div class="step" data-step="txt"><div class="box">The text to classify comes last. Choosing the examples remains the hard part: they are what teach the model the structure of the task and the output format.</div></div>
+</div>
+</section>
+<div class="prose" data-chapter="Shelf 4 · The classifier">
+<p class="reveal">The model's answer is still free text. It has to be cleaned: strip the prefix, split, trim the spaces. Then filtered, because the model can invent a label. Intersecting with the allowed list erases it.</p>
+</div>
+<figure class="wide reveal" style="max-width:760px">
+<pre><span class="ln">ALLOWED = [<span class="s">"sports"</span>, <span class="s">"politics"</span>, <span class="s">"economy"</span>, <span class="s">"entertainment"</span>]</span><span class="ln"> </span><span class="ln"><span class="k">def</span> parse_labels(completion) -&gt; list[str]:</span><span class="ln">    text = completion.choices[<span class="k">0</span>].message.content</span><span class="ln">    text = text.replace(<span class="s">"Tags:"</span>, <span class="s">""</span>).strip()</span><span class="ln">    <span class="k">if not</span> text:</span><span class="ln">        <span class="k">return</span> []</span><span class="ln">    labels = [label.strip() <span class="k">for</span> label <span class="k">in</span> text.split(<span class="s">","</span>)]</span><span class="ln hl">    <span class="k">return</span> sorted(set(labels) &amp; set(ALLOWED))   <span class="c"># the guardrail</span></span></pre>
+<figcaption>Condensed excerpt. The sorted list compares directly with the test set.</figcaption>
+</figure>
+<div class="prose" data-chapter="Shelf 4 · The classifier">
+<p class="reveal">Few-shot has a limit: the more labels, the more the model hesitates, and precision drops. When labels form a hierarchy, a cascade gets around the problem. A first call picks the floor, a second, specialized one, picks the shelf.</p>
+</div>
+<figure class="wide">
+<div class="flow cascade">
+<div class="box reveal" style="flex:.7"><h4>Text</h4></div>
+<div class="arr reveal d1">→</div>
+<div class="box reveal d1"><h4>Broad categories</h4><p>first call, generalist</p></div>
+<div class="arr reveal d2">→</div>
+<div class="stack reveal d3">
+<div class="box"><h4>Specialist A</h4><p>fine-grained labels</p></div>
+<div class="box"><h4>Specialist B</h4><p>fine-grained labels</p></div>
+</div>
+</div>
+</figure>
+<div class="prose" data-chapter="Shelf 4 · The classifier">
+<p class="reveal">Otherwise, you have to test costlier techniques that are less sensitive to the number of labels.</p>
+<p class="reveal">One last plumbing detail. Classifying a backlog of thousands of texts quickly hits the provider's rate limit. The <code>ratelimit</code> package settles it with two decorators: beyond 50 calls a minute, extra calls wait for the next window instead of failing.</p>
+</div>
+<figure class="wide reveal" style="max-width:760px">
+<pre><span class="ln"><span class="k">from</span> ratelimit <span class="k">import</span> limits, sleep_and_retry</span><span class="ln"> </span><span class="ln hl">@sleep_and_retry               <span class="c"># beyond that: wait, then retry</span></span><span class="ln hl">@limits(calls=<span class="k">50</span>, period=<span class="k">60</span>)   <span class="c"># 50 calls per minute</span></span><span class="ln"><span class="k">def</span> get_chat_completion(messages):</span><span class="ln">    <span class="k">return</span> client.chat.completions.create(</span><span class="ln">        model=MODEL_NAME, messages=messages,</span><span class="ln">        temperature=<span class="k">0</span>, seed=<span class="k">424242</span>,</span><span class="ln">    )</span></pre>
+</figure>
+<!-- ======================= RAYON 5 ======================= -->
+<section class="chapter" data-chapter="Shelf 5 · In production" style="--focus: 50% 50%;">
+<img alt="Large reading room full of readers, seen from above" data-zoom="chapter" src="assets/r5-salle.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">Shelf 5</div>
+<h2 class="reveal d1">In production</h2>
+<p class="sub reveal d2">Trace, measure, compare.</p>
+</div>
+</section>
+<div class="prose" data-chapter="Shelf 5 · In production">
+<p class="reveal">In production, every call must leave a trace: the input, the output, the number of tokens and the duration. These traces show good and bad predictions, the real cost and the latency. A longer sequence takes longer to generate. Tools like LangSmith or Phoenix make these traces readable.</p>
+<p class="reveal">Quality is measured continuously, on fresh data, through human review or through a second LLM tasked with judging the first: LLM as a judge. Each prompt version is kept with its classification report, to compare versions on the same metrics.</p>
+<p class="reveal">That leaves choosing those metrics. In multi-label, the same prediction gets very different scores depending on the rule applied.</p>
+</div>
+<!-- Scrolly : métriques -->
+<section class="scrolly" data-chapter="Shelf 5 · In production" data-graphic="metrics">
+<div class="sticky">
+<div class="graphic">
+<div class="metrics">
+<div class="m-truth"><span class="w">Expected</span><span class="chips"><span class="chip pol">politics</span><span class="chip eco">economy</span></span>
+<span class="w">Predicted</span><span class="chips"><span class="chip pol">politics</span></span></div>
+<div class="verdicts">
+<div class="verdict" data-v="2"><h4>Exact match</h4><div class="v accent">0</div><p>All or nothing.</p></div>
+<div class="verdict" data-v="3"><h4>Hamming loss</h4><div class="v">0.25</div><p>1 wrong label out of 4.</p></div>
+<div class="verdict" data-v="4"><h4>Jaccard</h4><div class="v">0.5</div><p>1 in common out of 2 in total.</p></div>
+<div class="verdict" data-v="5"><h4>Precision · Recall</h4><div class="v">1 · 0.5</div><p>Nothing wrong, one miss.</p></div>
+</div>
+</div>
+</div>
+</div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">Back to the story from the start. We expected politics and economy. The model predicts only politics.</div></div>
+<div class="step" data-step="2"><div class="box"><strong>Exact match</strong>, or subset accuracy, counts all or nothing: the predicted set must be identical to the expected set. Here, 0. It is the strictest metric.</div></div>
+<div class="step" data-step="3"><div class="box"><strong>Hamming loss</strong> counts mispredicted labels, one by one. Out of four possible labels, only one is wrong: 0.25. The lower, the better.</div></div>
+<div class="step" data-step="4"><div class="box">The <strong>Jaccard</strong> score divides the intersection by the union: one label in common, two in total. 0.5.</div></div>
+<div class="step" data-step="5"><div class="box"><strong>Precision</strong> looks at what was predicted: all of it is right, 1. <strong>Recall</strong> looks at what was expected: half of it was found, 0.5. F1, their harmonic mean, comes to 0.67.</div></div>
+</div>
+</section>
+<div class="prose" data-chapter="Shelf 5 · In production">
+<p class="reveal">The choice depends on the error you fear. Precision avoids false positives, recall avoids misses, F1 balances the two. To aggregate over several labels, scikit-learn offers four averages.</p>
+<dl class="avg reveal">
+<dt>micro</dt><dd>a global count of true and false positives, across all labels;</dd>
+<dt>macro</dt><dd>the simple average per label, where a rare label weighs as much as a frequent one;</dd>
+<dt>weighted</dt><dd>the average per label, weighted by its frequency, which accounts for imbalance;</dd>
+<dt>samples</dt><dd>the computation text by text, then the average: it tells whether the model finds the right labels for each text.</dd>
+</dl>
+<p class="reveal">A single call to <code>classification_report</code> gives precision, recall, F1 and support, per label and for each average.</p>
+</div>
+<figure class="wide reveal" style="max-width:760px">
+<pre><span class="ln">mlb = MultiLabelBinarizer().fit([ALLOWED])</span><span class="ln">y_true = mlb.transform(labels_true)</span><span class="ln">y_pred = mlb.transform(labels_pred)</span><span class="ln"> </span><span class="ln">accuracy_score(y_true, y_pred)       <span class="c"># exact match</span></span><span class="ln">hamming_loss(y_true, y_pred)</span><span class="ln">jaccard_score(y_true, y_pred, average=<span class="s">"samples"</span>)</span><span class="ln">classification_report(y_true, y_pred, target_names=mlb.classes_)</span></pre>
+</figure>
+<!-- ======================= CONCLUSION ======================= -->
+<p class="pull reveal" data-chapter="Conclusion" style="margin-top:20vh">An LLM does not get rid of the dataset.<span class="accent reveal d2">It moves it from training to testing.</span></p>
+<div class="prose" data-chapter="Conclusion">
+<p class="reveal">The shortcut is real: an API, a few examples, no preprocessing pipeline and no model to train. But rigor moves elsewhere. It settles in the test set, in the traces, in the metrics and in the prompt history. That is where you find out whether the book is on the right shelf.</p>
+</div>
+<footer class="end" data-chapter="Conclusion">
+<div class="prose">
+<p>Adapted from “Multi-label Classification Problems with Large Language Models”, published on the Jolimoi tech blog on August 6, 2024, by Martin Labenne and Alexis Blandin.</p>
+<p>Photos on Unsplash: <a href="https://unsplash.com/@ohlrogge" rel="noopener" target="_blank">Niklas Ohlrogge</a> (opening), <a href="https://unsplash.com/@jankolar" rel="noopener" target="_blank">Jan Antonin Kolar</a>, <a href="https://unsplash.com/@nimbus_vulpis" rel="noopener" target="_blank">Rafael Garcin</a>, <a href="https://unsplash.com/@nypl" rel="noopener" target="_blank">The New York Public Library</a>, <a href="https://unsplash.com/@zetong" rel="noopener" target="_blank">Zetong Li</a>, <a href="https://unsplash.com/@unclpenguin" rel="noopener" target="_blank">Jimmy Whitson</a>.</p>
+<p>Sources: <a href="https://scikit-learn.org/stable/modules/model_evaluation.html#classification-metrics" rel="noopener" target="_blank">scikit-learn, classification metrics</a> · <a href="https://platform.openai.com/docs/api-reference/chat/create#chat-create-seed" rel="noopener" target="_blank">OpenAI API, seed parameter</a> · <a href="https://www.promptingguide.ai/techniques" rel="noopener" target="_blank">promptingguide.ai</a> · <a href="https://en.wikipedia.org/wiki/Multi-label_classification" rel="noopener" target="_blank">Wikipedia, multi-label classification</a>.</p>
+<p style="margin-top:1.6em"><a href="/en/work/" target="_top">← All work</a></p>
+</div>
+</footer>
+<script>
+(() => {
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const narrow = matchMedia('(max-width: 900px)').matches;
+
+  /* Révélations au défilement */
+  const ro = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { e.target.classList.add('in'); ro.unobserve(e.target); }
+  }), { threshold: 0.15, rootMargin: '0px 0px -6% 0px' });
+  $$('.reveal').forEach(el => ro.observe(el));
+
+  /* Bandeau : visible après l'ouverture, chapitre courant, progression */
+  const bar = $('#bar'), barChapter = $('#barChapter'), barProgress = $('#barProgress');
+  new IntersectionObserver(([e]) => bar.classList.toggle('show', !e.isIntersecting), { threshold: 0.05 }).observe($('#hero'));
+  const co = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) barChapter.textContent = e.target.dataset.chapter;
+  }), { rootMargin: '-50% 0px -50% 0px' });
+  $$('[data-chapter]').forEach(el => co.observe(el));
+
+  /* Zoom des photos (ouverture et chapitres) */
+  const zoomEls = $$('[data-zoom]');
+  function onScroll() {
+    const h = innerHeight, max = document.documentElement.scrollHeight - h;
+    barProgress.style.width = `${(scrollY / max) * 100}%`;
+    if (reduce) return;
+    for (const img of zoomEls) {
+      const r = img.parentElement.getBoundingClientRect();
+      if (r.bottom < 0 || r.top > h) continue;
+      const p = Math.min(1, Math.max(0, (h - r.top) / (h + r.height)));
+      const z = img.dataset.zoom === 'hero' ? 1.05 + p * 0.25 : 1.2 - p * 0.2;
+      img.style.setProperty('--z', z.toFixed(3));
+    }
+  }
+  let ticking = false;
+  addEventListener('scroll', () => {
+    if (!ticking) { ticking = true; requestAnimationFrame(() => { onScroll(); ticking = false; }); }
+  }, { passive: true });
+  addEventListener('resize', onScroll);
+  onScroll();
+
+  /* ---------- Graphiques pilotés par les étapes ---------- */
+  const fr = n => n.toLocaleString('en-US');
+
+  const Q_A = '“Election debate highlights key economic policies.”';
+  const Q_B = '“AI will take on the world.”';
+  let qCur = Q_A;
+  const graphics = {
+    question(step) {
+      const s = +step, txt = s >= 4 ? Q_B : Q_A, el = $('#qText');
+      if (txt !== qCur) {
+        qCur = txt; el.classList.add('fade');
+        setTimeout(() => { el.textContent = txt; el.classList.remove('fade'); }, 300);
+      }
+      $$('.shelf').forEach(sh => {
+        const l = sh.dataset.l;
+        sh.classList.toggle('lit', s < 4 && ((l === 'pol' && s >= 2) || (l === 'eco' && s >= 3)));
+      });
+      $('#qNote').textContent = { 1: '', 2: 'One shelf…', 3: 'Two shelves.', 4: 'No shelf.', 5: 'Zero, one or several shelves.' }[s];
+    },
+
+    combos(step) {
+      const k = +step, n = 2 ** k, el = $('#cN');
+      const from = +(el.dataset.v || 16);
+      el.dataset.v = n;
+      $('#cK').textContent = k;
+      const cov = Math.min(1, 500 / n);
+      $('#cBar').style.width = `${cov * 100}%`;
+      $('#cPct').textContent = (cov >= 1 ? '100' : cov >= 0.01 ? (cov * 100).toFixed(1) : (cov * 100).toFixed(2)) + '%';
+      if (reduce) { el.textContent = fr(n); return; }
+      const t0 = performance.now(), d = 900;
+      cancelAnimationFrame(el._raf);
+      const tick = t => {
+        const p = Math.min(1, (t - t0) / d), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = fr(Math.round(from + (n - from) * e));
+        if (p < 1) el._raf = requestAnimationFrame(tick);
+      };
+      el._raf = requestAnimationFrame(tick);
+    },
+
+    tokens(step) {
+      const s = +step, order = ['cot', 'tot', 'fs'];
+      $('#tBalance').style.opacity = s === 1 ? 1 : 0.35;
+      order.forEach((name, k) => {
+        const row = $(`.t-row[data-row="${name}"]`), on = s >= k + 2;
+        row.classList.toggle('on', on);
+        row.classList.toggle('dim', s === 5 && name !== 'fs');
+        $$('i', row).forEach(i => { i.style.width = on ? `${i.dataset.w}%` : '0'; });
+      });
+    },
+
+    prompt(step) {
+      const pre = $('#pCode');
+      pre.classList.add('focus');
+      $$('.ln', pre).forEach(l => l.classList.toggle('hl', l.dataset.g === step));
+    },
+
+    metrics(step) {
+      const s = +step;
+      $$('.verdict').forEach(v => v.classList.toggle('on', s >= +v.dataset.v));
+    },
+  };
+
+  $$('.scrolly').forEach(sc => {
+    const fn = graphics[sc.dataset.graphic];
+    const steps = $$('.step', sc);
+    const so = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      steps.forEach(s => s.classList.toggle('is-active', s === e.target));
+      fn(e.target.dataset.step);
+    }), { rootMargin: narrow ? '-72% 0px -18% 0px' : '-45% 0px -45% 0px' });
+    steps.forEach(s => so.observe(s));
+    fn(steps[0].dataset.step);
+  });
+})();
+</script>
+</body>
+</html>

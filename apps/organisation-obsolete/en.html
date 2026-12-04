@@ -1,0 +1,562 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<title>AI Will Make Your Organization Obsolete. If You Have One.</title>
+<meta content="Long read. The same agentic strategy in two organizations, two opposite outcomes: what agents dissolve are positions. Based on a talk given at the Forward Data Conference 2026." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="/apps/longread/longread.css" rel="stylesheet"/>
+<script src="/assets/app-theme.js"></script>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  .hero img { object-position: 50% 18%; }
+
+  /* Figures en duo */
+  .duo { display: flex; justify-content: center; gap: 18px; }
+  .duo img { height: 380px; width: auto; max-width: 48%; object-fit: cover; border-radius: 6px; }
+  .stack img.overlay { inset: auto -14% -10% auto; width: 58%; height: auto; transform: rotate(-5deg); z-index: 2; box-shadow: 0 10px 30px rgba(31,27,24,.22); }
+  .prose ul.reveal li { margin-bottom: .3em; }
+  .quad { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+  .quad img { border-radius: 4px; box-shadow: 0 4px 18px rgba(31,27,24,.10); }
+  figure.narrow { max-width: 420px; }
+  figure.narrow img { box-shadow: 0 4px 18px rgba(31,27,24,.10); }
+
+  /* Grand compteur */
+  .big { font-size: clamp(80px, 12vw, 170px); line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+  .bigsub { font-size: 22px; margin-top: 10px; }
+  .bigsub small { display: block; font-size: 16px; color: var(--muted); font-style: italic; margin-top: 6px; min-height: 1.6em; }
+
+  /* Rituels rayés */
+  .rit { list-style: none; padding: 0; margin: 18px 0 0; }
+  .rit li { font-size: clamp(22px, 2.4vw, 32px); padding: 8px 0; border-bottom: 1px solid var(--line); position: relative; transition: color .5s; }
+  .rit li::after { content: ""; position: absolute; left: 0; top: 50%; height: 2px; width: 0; background: var(--accent); transition: width .7s cubic-bezier(.2,.7,.2,1); }
+  .rit li.gone { color: var(--muted); }
+  .rit li.gone::after { width: 100%; }
+  .verdict { margin-top: 26px; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.25; color: var(--accent); opacity: 0; transform: translateY(10px); transition: opacity .6s, transform .6s; }
+  .verdict.on { opacity: 1; transform: none; }
+
+  /* Horloge */
+  .clock { display: flex; align-items: baseline; gap: 22px; flex-wrap: wrap; }
+  .clock .t { font-size: clamp(64px, 9vw, 130px); line-height: 1; font-variant-numeric: tabular-nums; transition: color .5s, opacity .5s; }
+  .clock .t.off { opacity: .18; }
+  .clock .arrow { font-size: 48px; color: var(--muted); }
+  .clock .t.done { color: var(--accent); }
+
+  /* Fiches empilées */
+  .stack { position: relative; width: 100%; max-width: 470px; margin: 0 auto; aspect-ratio: 880 / 1100; }
+  .stack img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .6s; border-radius: 4px; box-shadow: 0 6px 26px rgba(31,27,24,.12); background: #fff; }
+  .stack img.on { opacity: 1; }
+
+  /* Récapitulatif */
+  .recap div { font-size: clamp(26px, 3vw, 40px); padding: 10px 0; border-bottom: 1px solid var(--line); opacity: .15; transition: opacity .5s; }
+  .recap div.on { opacity: 1; }
+  .recap span { color: var(--accent); }
+
+  /* Systèmes experts */
+  .xp { display: grid; grid-template-columns: 1fr; gap: 0; margin-top: 16px; }
+  .xp .row { display: flex; justify-content: space-between; align-items: baseline; font-size: clamp(22px, 2.4vw, 30px); padding: 10px 0; border-bottom: 1px solid var(--line); transition: opacity .5s; }
+  .xp .row .s { font: 15px var(--mono); padding: 3px 10px; border-radius: 4px; background: var(--bg); border: 1px solid var(--line); min-width: 92px; text-align: center; transition: background-color .4s, color .4s, border-color .4s; }
+  .xp .row .s.ok { background: var(--c3); color: var(--on-accent); border-color: var(--c3); }
+  .xp .row .s.ko { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .xp .row.dim { opacity: .25; }
+  .xp .row.hallu { color: var(--accent); }
+  .xp .era { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin-top: 22px; min-height: 1.2em; }
+
+  /* Tableau des quatre piliers */
+  .pillars { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 16px; }
+  .pillar { position: relative; min-height: 130px; border-radius: 8px; background: var(--mark); display: flex; align-items: center; justify-content: center; text-align: center; padding: 16px; font-size: clamp(20px, 2.1vw, 28px); line-height: 1.2; transition: background-color .6s, color .6s; }
+  .pillar .old, .pillar .new { transition: opacity .5s; }
+  .pillar .new { position: absolute; inset: 16px; display: flex; align-items: center; justify-content: center; opacity: 0; }
+  .pillar.flip { background: var(--accent); color: var(--on-accent); }
+  .pillar.flip .old { opacity: 0; }
+  .pillar.flip .new { opacity: 1; }
+  .pillar.focus { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+  .end .duo { max-width: 520px; }
+
+  @media (max-width: 900px) {
+    .quad { grid-template-columns: 1fr 1fr; }
+    .stack { max-width: 300px; }
+    .pillar { min-height: 96px; }
+    .duo img { height: 210px; }
+    .stack img.overlay { inset: auto -6% -8% auto; width: 52%; }
+    .chapter .veil { background: linear-gradient(90deg, rgba(var(--bg-rgb),.96) 0%, rgba(var(--bg-rgb),.86) 70%, rgba(var(--bg-rgb),.5) 100%); }
+  }
+</style>
+</head>
+<body>
+<header aria-hidden="true" id="bar"><span class="t">AI Will Make Your Organization Obsolete. If You Have One.</span>
+<span class="c" id="barChapter"></span>
+<span class="p" id="barProgress"></span></header>
+<section class="hero" data-chapter="" id="hero">
+<img alt="The Baptism of Christ, by Andrea del Verrocchio and Leonardo da Vinci, around 1475" data-zoom="hero" src="assets/bapteme.jpg"/>
+<div class="veil"></div>
+<div class="inner">
+<div class="kicker">Forward Data Conference 2026 · Long read</div>
+<h1>AI will make your<br/>organization obsolete.<br/><span class="accent">If you have one.</span></h1>
+<p class="lede">For twenty months, I rolled out the same agentic strategy in two organizations that have nothing in common, and I got two diametrically opposed results.</p>
+<p class="by">By Alexis Blandin <span>· 20 min read</span></p>
+</div>
+<div class="scroll-cue">Scroll down</div>
+</section>
+<div class="gap s"></div>
+<!-- ============ OUVERTURE ============ -->
+<div class="prose" data-chapter="Opening">
+<p class="note reveal">This text is based on the talk “AI will make your organization obsolete. If you have one.”, given on November 16, 2026 at the Forward Data Conference.<br/>⚠️ The job descriptions that illustrate it are reconstructed examples, with no claim to completeness.</p>
+</div>
+<figure class="wide narrow reveal" data-chapter="Opening" style="max-width:560px">
+<img alt="The Baptism of Christ, by Andrea del Verrocchio, around 1475" src="assets/bapteme.jpg"/>
+</figure>
+<div class="prose" data-chapter="Opening">
+<p class="first reveal">Do you know this painting? You have probably recognized the subject: it is the <a href="https://en.wikipedia.org/wiki/The_Baptism_of_Christ_(Verrocchio_and_Leonardo)" rel="noopener" target="_blank"><em>Baptism of Christ</em></a>. Dated around 1475, in the middle of the Italian Renaissance, the painting comes from the Florentine workshop of <a href="https://en.wikipedia.org/wiki/Andrea_del_Verrocchio" rel="noopener" target="_blank">Andrea del Verrocchio</a>, and it would have stayed one work among many if a detail had not made it legendary.</p>
+<p class="reveal">At the time, the artist as we picture one does not exist yet. Verrocchio is a craftsman. Painter, sculptor and goldsmith at once, he is first of all the master of a <em>bottega</em>, a kind of workshop where everyone does more or less everything. You join as a child to learn to grind pigments, to draw, to sculpt and to paint. And when a commission comes in, the master splits the work among his assistants and apprentices: the background to one, the buildings and their perspective to another, a drapery, a sky, and so on.</p>
+</div>
+<figure class="wide reveal">
+<img alt="Engraving of a painting workshop where master and apprentices work in the same room" loading="lazy" src="assets/f-bottega.jpg"/>
+<figcaption>An oil painting workshop around 1600, engraved after Jan van der Straet for the <em>Nova Reperta</em> series. Each person holds a post, but all work in the same room.</figcaption>
+</figure>
+<div class="prose" data-chapter="Opening">
+<p class="reveal">The detail in question is this kneeling angel on the left. Legend has it that Verrocchio entrusted it to his young apprentice, and that it was painted so perfectly that the master put down his brush and never painted again. You may have recognized the style, and the apprentice needs no introduction: Leonardo da Vinci.</p>
+</div>
+<figure class="wide narrow reveal">
+<img alt="Detail of the Baptism of Christ, the kneeling angel on the left, attributed to the young Leonardo" loading="lazy" src="assets/f-ange-detail.jpg"/>
+<figcaption>The angel on the left, attributed to the young Leonardo.</figcaption>
+</figure>
+<div class="prose" data-chapter="Opening">
+<p class="reveal">This story rings strangely since generative and agentic AI entered our private lives, and above all our working lives. Our AI agents are geniuses, and everyone has heard of, or personally known, an engineer who stopped coding, crushed by their own “Leonardo”. You may already have met yours.</p>
+<p class="reveal">Yet the Verrocchio legend hides an important reality, and I will come back to it at the very end of this article.</p>
+<p class="reveal">Over the last twenty months, I had the chance to lead data at two organizations that have nothing in common:</p>
+<ul class="reveal">
+<li><a href="https://www.jolimoi.com" rel="noopener" target="_blank">Jolimoi</a>, a Parisian beauty tech company;</li>
+<li>and <a href="https://urbansketchers.org" rel="noopener" target="_blank">Urban Sketchers</a>, an American NGO present on five continents.</li>
+</ul>
+<p class="reveal">In both, I had a free hand to roll out the same agentic strategy: same tools, same thinking. But diametrically opposed results.</p>
+<p class="reveal">Still, two small fields do not make a law, and I will steer clear of any generalization. All the more so since we made our share of mistakes, back-and-forths and fumbling. Agentic AI is still a young discipline, and what follows is only a practitioner's account from the field, trying to draw a few conclusions and to imagine a future that is very hard to make out.</p>
+<p class="reveal">My main subject is the organization of work, which must not be confused with the company. It means the way human beings arrange themselves around a common goal, and the whole apparatus of rules, prescriptions, procedures and other processes used to structure, define, divide and coordinate work. It is the obsolescence of that apparatus, in the agentic era, that the rest of this text deals with.</p>
+</div>
+<!-- ============ 1 · ADOPTION ============ -->
+<section class="chapter" data-chapter="Jolimoi · Adoption" style="--focus: 60% 50%;">
+<img alt="Two rows of orange dominoes standing on a cream background" data-zoom="chapter" src="assets/c1-adoption.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">First domino</div>
+<h2 class="reveal d1">Adoption</h2>
+<p class="sub reveal d2">From seven to two.</p>
+</div>
+</section>
+<div class="prose" data-chapter="Jolimoi · Adoption">
+<p class="reveal">The Jolimoi story is a row of dominoes. It is the story of a company hit by a severe economic contraction, and many will recognize part of their own path in it.</p>
+<p class="reveal">The first domino falls even before agents arrive. At its peak, Jolimoi had a little under a hundred employees, and the data/infra team I led had seven people with sharply divided expertise.</p>
+<p class="reveal">Later, the data analyst became a so-called “full stack” profile, which our size made possible: data engineer, analytics engineer, data scientist, BI expert and, of course, data analyst all at once. My team shrank in stages, as in so many companies. From summer 2025, departures were no longer replaced, and the team went little by little from seven people to two.</p>
+<p class="reveal">AI was welcomed with open arms. LLMs first, then the first agents able to run commands and do their own research, absorbed the tasks of those who left, until two people did the work of seven. The result exceeded our expectations, and it must be said bluntly: AI can replace people. At that stage, though, we were using it only for ourselves, a little selfishly, to carry the load that fell on us.</p>
+</div>
+<!-- ============ 2 · ACCÉLÉRATION ============ -->
+<section class="chapter" data-chapter="Jolimoi · Acceleration" style="--focus: 40% 50%;">
+<img alt="A row of orange dominoes starting to fall" data-zoom="chapter" src="assets/c2-acceleration.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">Second domino</div>
+<h2 class="reveal d1">Acceleration</h2>
+<p class="sub reveal d2">Doing costs less than planning.</p>
+</div>
+</section>
+<div class="prose" data-chapter="Jolimoi · Acceleration">
+<p class="reveal">For us, the second domino announced a phase of acceleration. And it starts with good news. As the quality of agents improved, month after month, time was freed up, and the temptation to fill it was too strong for our team. An organization that was not designed to absorb such a gain does what it knows how to do, only faster. It accelerates. So we, who were used to saying no, stopped saying it. Topics piled up, then all the tasks we had never had time for, until we took on our old backlog.</p>
+</div>
+<section class="scrolly" data-chapter="Jolimoi · Acceleration" data-graphic="backlog">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="plabel">Tickets in the backlog</div>
+<div style="height:18px"></div>
+<div class="big" id="blNum">1,000</div>
+<div class="bigsub" id="blSub">about<small id="blWhen">pushed from sprint to sprint</small></div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">Like many teams, we had been dragging a backlog for years. We drew from it sprint after sprint. It swelled organically, cluttered with duplicates and topics never dealt with.</div></div>
+<div class="step" data-step="2"><div class="box">We took it on during a quiet period. Like a game, we wanted to see how far we could go.</div></div>
+<div class="step" data-step="3"><div class="box">A few weeks were enough to go from 1,000 pending tasks to zero. For us it was a milestone, but the rest of the organization barely noticed.</div></div>
+</div>
+</section>
+<div class="prose" data-chapter="Jolimoi · Acceleration">
+<p class="reveal">The second effect of acceleration was more troubling, because we were now going too fast for our own practices, healthy practices that had never caused a problem.</p>
+</div>
+<section class="scrolly" data-chapter="Jolimoi · Acceleration" data-graphic="rituels">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="plabel">Our team practices</div>
+<ul class="rit">
+<li data-g="1">Weekly release notes</li>
+<li data-g="2">Detailed specifications</li>
+<li data-g="2">Manual code reviews</li>
+<li data-g="3">Story points</li>
+<li data-g="3">Two-week sprint</li>
+<li data-g="3">Planning</li>
+</ul>
+<div class="verdict" id="ritVerdict">Doing costs less than planning.</div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">The release notes we religiously sent users every week went first, swept away by a pace that had become insane and that nobody could follow.</div></div>
+<div class="step" data-step="2"><div class="box">Detailed specifications followed, because agents wrote them better than we did, then manual code reviews.</div></div>
+<div class="step" data-step="3"><div class="box">Our two-week sprints shrank until they finally vanished. All the ceremony fell apart, without the acceleration leaving us time to question the organization.</div></div>
+<div class="step" data-step="4"><div class="box">We had to face the facts: doing now cost less than planning.</div></div>
+</div>
+</section>
+<div class="prose" data-chapter="Jolimoi · Acceleration">
+<p class="reveal">Rather than specify an idea, we delivered it, sometimes in two, three or five competing versions, handed to several people, newcomers included, simply to see what they would give. We had to humbly admit that it worked. Of a specification, soon only a statement of intent remained, the equivalent of a sticky note.</p>
+<p class="reveal">That gain had a flip side, though. Production was no longer a problem, but what we produced now had to be absorbed, and the bottleneck moved from analysis to review, then to the business teams, who could no longer keep up. It climbed, layer after layer, the organization we had built.</p>
+<p class="reveal">Some colleagues paid the price. An addiction set in: you got a taste for relaunching the machine, again and again, on a new topic. A productivist fever, embodied by the image of a slot machine. Until you noticed there was always one last thing to try, and that the agent, unlike humans, knew nothing of the fatigue such a practice induces. Anxious not to slow down the momentum, we locked ourselves in, and we were its first victims. Hence the question I now ask those who tell me about their agents: what do you do while they work for you?</p>
+<p class="reveal">We were then covering all of the company's needs, and even more, without it showing, like a submarine under the surface. It took a trigger for the organization to grasp it. A trigger of about ten minutes.</p>
+</div>
+<section class="scrolly" data-chapter="Jolimoi · Acceleration" data-graphic="declic">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="plabel">An afternoon in January</div>
+<div style="height:22px"></div>
+<div class="clock"><span class="t" id="ck1">2:20 pm</span><span class="arrow">→</span><span class="t off" id="ck2">2:30 pm</span></div>
+<div class="bigsub"><small id="ckSub">Two complex analyses requested in a meeting.</small></div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">One afternoon in January, at 2:20 pm, our CTPO asks us in a meeting for two complex analyses, each taking a few dozen to nearly a hundred queries. With our verification and validation steps, handling such requests usually took hours, sometimes several days.</div></div>
+<div class="step" data-step="2"><div class="box">At 2:30 pm, leaving the meeting, he finds both analyses delivered, verified and tested by autonomous agents. A whole insight factory had been designed for this kind of question.</div></div>
+<div class="step" data-step="3"><div class="box">It was a slap in the face. He knew what agents brought to code, but he was discovering what they made possible in analysis, and he immediately understood that the bottleneck, from then on, would be the rest of the company.</div></div>
+</div>
+</section>
+<!-- ============ 3 · DISTRIBUTION ============ -->
+<section class="chapter" data-chapter="Jolimoi · Distribution" style="--focus: 50% 50%;">
+<img alt="A row of orange dominoes, all fallen" data-zoom="chapter" src="assets/c3-distribution.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">Third domino</div>
+<h2 class="reveal d1">Distribution</h2>
+<p class="sub reveal d2">Distributing the data analyst's craft.</p>
+</div>
+</section>
+<div class="prose" data-chapter="Jolimoi · Distribution">
+<p class="reveal">Until then, the gain had stayed personal and confined to the technical teams. The contraction went on, and we were only about thirty people in the company when the trigger forced its question. Could we offer this capability, at this quality, to everyone?</p>
+<p class="reveal">We decided together to extend it to the whole company, with a simple idea: distribute the data analyst's craft. The stakes went beyond computing power, because the point was to give everyone the ability to be an analyst, good practices included, and buy-in was immediate.</p>
+<p class="reveal">The first consequence was a drift, visible in the way people came to us. Every analysis used to go through the data team, and now everyone ran their own. BI usage dropped and never recovered, the Slack channel where we were asked for help went silent, and the Notion projects where we were mentioned grew rare. The break was brutal. Self-service analytics, the holy grail the decision-support world has talked about for years, had come true before our eyes. And we had erased ourselves from the equation.</p>
+<p class="reveal">That grail had a price: dispossession. By handing the craft to the business teams, we lost part of our added value, and some of us part of our pride. On the other side, the business teams came out augmented with a skill we had just given them. The expert was no longer the expert, and this small crisis of the established order quickly took a concrete form.</p>
+</div>
+<section class="scrolly" data-chapter="Jolimoi · Distribution" data-graphic="fiche">
+<div class="sticky"><div class="graphic">
+<div class="stack">
+<img alt="Senior Data Analyst job description, as signed" class="on" data-f="1" src="assets/fiche-1.png"/>
+<img alt="The same job description, most tasks highlighted as taken over by agents" data-f="2" loading="lazy" src="assets/fiche-2.png"/>
+<img alt="The compressed job description, with almost nothing left" data-f="3" loading="lazy" src="assets/fiche-3.png"/>
+<img alt="Red job description of the AI Data Analyst, the agentic stand-in" data-f="4" loading="lazy" src="assets/fiche-ai-da.png"/>
+<img alt="Chief Financial Officer job description" data-f="5" loading="lazy" src="assets/fiche-cfo.png"/>
+<img alt="The AI Data Analyst job description laid on top of the CFO's" class="overlay" data-f="5" loading="lazy" src="assets/fiche-ai-da.png"/>
+</div>
+</div></div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">Take the job description of a senior data analyst, as signed at hiring. It probably looks like the ones on your team. By the way, have you reread and updated yours since 2025?</div></div>
+<div class="step" data-step="2"><div class="box">After acceleration, here is what agents had taken over. These strike-throughs happened little by little, without anyone deciding them.</div></div>
+<div class="step" data-step="3"><div class="box">After distribution, in the end only one line remains that has not been taken or shared with AI: guaranteeing the reliability of the data platform.</div></div>
+<div class="step" data-step="4"><div class="box">Next to it, its agentic stand-in was born, the AI Data Analyst, tireless and always effective, which gains weight as the human job description slims down.</div></div>
+<div class="step" data-step="5"><div class="box">That stand-in then settles in with others, with the CFO for instance. His job description grows, augmented by the agent, while ours keeps shrinking.</div></div>
+</div>
+</section>
+<div class="prose" data-chapter="Jolimoi · Distribution">
+<p class="reveal">The effect is cumulative. It spreads to other functions: CRM or customer success, from intern to team lead, all the way to the person who no longer calls the data team because they have become an analyst themselves. We were still there, in the same offices, but people came to see us less, and our importance shrank with the job description. The job was drifting.</p>
+<p class="reveal">Then came the crisis of conscience, and it had a price: professional fatigue. The team began to doubt its own usefulness, and a sentence heard at the time sums up the situation well.</p>
+</div>
+<p class="pull reveal" data-chapter="Jolimoi · Distribution">“My job is doing analysis, <span class="accent">not spending my time managing agents.”</span></p>
+<div class="prose" data-chapter="Jolimoi · Distribution">
+<p class="reveal">What we were witnessing was really the drift of our full stack data analyst job. That sentence was the trigger for the next step.</p>
+</div>
+<!-- ============ 4 · COLONISATION ============ -->
+<section class="chapter" data-chapter="Jolimoi · Colonization" style="--focus: 55% 50%;">
+<img alt="Orange dominoes set up as stairs" data-zoom="chapter" src="assets/c4-colonisation.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">Fourth domino</div>
+<h2 class="reveal d1">Colonization</h2>
+<p class="sub reveal d2">A stand-in for everyone.</p>
+</div>
+</section>
+<div class="prose" data-chapter="Jolimoi · Colonization">
+<p class="reveal">The fourth domino was never really decided. Those who had seen what an augmented job looked like wanted the same for theirs: delegate, do more, and above all not become the company's bottleneck in turn. The same logic thus spread to every function. Everyone's craft was encoded, turned into agents, then distributed to all. Dispossession became general, but at least it restored a kind of equality of arms.</p>
+<p class="reveal">Because giving away your knowledge also means giving up part of the power that came with it. Every function now has its stand-in. For example, the analyst picks up the CFO's craft, and the CFO the analyst's agent. Who comes out stronger? The analyst who holds the harness and the context, and acquires the CFO's skills? Or the CFO who acquires the analyst's, without control over the context? Facing a C-level, experience aside, you now fight almost as equals. And those who sheltered behind a title find themselves challenged, sometimes all the way down the underlying hierarchy.</p>
+</div>
+<figure class="wide reveal">
+<div class="quad">
+<img alt="AI Financial Officer job description" loading="lazy" src="assets/ai-cfo.png"/>
+<img alt="AI Sales Executive job description" loading="lazy" src="assets/ai-sales.png"/>
+<img alt="AI Product Manager job description" loading="lazy" src="assets/ai-pm.png"/>
+<img alt="AI Marketing Officer job description" loading="lazy" src="assets/ai-marketing.png"/>
+</div>
+<figcaption>The stand-ins of finance, sales, product and marketing. In the end, there are more agent job descriptions than human ones.</figcaption>
+</figure>
+<div class="prose" data-chapter="Jolimoi · Colonization">
+<p class="reveal">It looks like a transfer of skills, and in volume it is one: agent job descriptions now list more tasks than human ones. Yet this transfer hides a loss, a deskilling. And behind it, a deeper shift, from the individual to the system, carrying away with it trust and the hoarding of information. A topic within the topic, which would deserve an article of its own.</p>
+<p class="reveal">And when knowledge lives in the system, a question arises: who is responsible for what? A small story that happened to us illustrates it well. One of our agents took on a critical analysis, important for the business and heavy with potential impact. It used the wrong denominator, and the error spread to the whole analysis. The information went all the way up to the board, and the decision was made.</p>
+<p class="reveal">Who is guilty? Whom should we blame:</p>
+<ul class="reveal">
+<li>the chosen model?</li>
+<li>the prompter?</li>
+<li>the harness?</li>
+<li>the lab that trained the model?</li>
+<li>the annotator of the frontier model's dataset?</li>
+<li>the analyst who encoded their craft?</li>
+<li>the one who asked the question, or the one who configured the agent?</li>
+</ul>
+<p class="reveal">One thing is certain, it cannot be the agent: an agent signs nothing and answers for nothing. Everything hinges on this question of accountability, and I will come back to it.</p>
+</div>
+<!-- ============ 5 · URBAN SKETCHERS ============ -->
+<section class="chapter" data-chapter="Urban Sketchers" style="--focus: 55% 50%;">
+<img alt="Orange dominoes assembled into a house" data-zoom="chapter" src="assets/c5-urban-sketchers.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">Second story</div>
+<h2 class="reveal d1">Urban Sketchers</h2>
+<p class="sub reveal d2">Nothing happened.</p>
+</div>
+</section>
+<div class="prose" data-chapter="Urban Sketchers">
+<p class="reveal">The second story is much shorter, and that is the whole point. <a href="https://urbansketchers.org" rel="noopener" target="_blank">Urban Sketchers</a> is a nonprofit run by about a hundred volunteers, present in some 500 cities on every continent, which brings together a worldwide community of sketchers. Everyone works asynchronously there, and we rolled out an agentic strategy over the same period.</p>
+<p class="reveal">Such an organization rests on a manifesto that serves as its mission, and that has not changed since the founding. Everyone devotes themselves to it entirely, whereas in a classic company, teams readily compete with each other.</p>
+</div>
+<figure class="wide narrow reveal">
+<img alt="The Urban Sketchers manifesto, eight principles on a dark background" loading="lazy" src="assets/f-manifeste.png"/>
+<figcaption>The Urban Sketchers manifesto, unchanged since the founding.</figcaption>
+</figure>
+<div class="prose" data-chapter="Urban Sketchers">
+<p class="reveal">Rituals are rare: no sprint, no backlog. There are titles, but nothing to defend, no territory, no budget, no ego. The mission is bigger than anyone.</p>
+<p class="reveal">Above all, volunteering is a gift of time. In a company, time saved goes back to work: an employee sells their time, and is expected to fill whatever time gets freed up. A volunteer, on the contrary, tries to give as little of it as possible to running things, to keep it for the mission, for their hobbies or their family. Instead of compressing time, the agents freed it.</p>
+<p class="reveal">It may be a little disappointing, but at Urban Sketchers, nothing happened. Agents were welcomed with open arms, without the slightest friction, and nothing structural moved. Everyone was already doing a bit of everything, as in Verrocchio's bottega. There was simply nothing to dissolve.</p>
+<p class="reveal">What to take away from these two stories?</p>
+</div>
+<section class="scrolly" data-chapter="Urban Sketchers" data-graphic="recap">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="plabel">What the agents carried away</div>
+<div style="height:10px"></div>
+<div class="recap">
+<div data-r="1">Work <span>→ system</span></div>
+<div data-r="1">Rituals <span>→ system</span></div>
+<div data-r="2">Knowledge <span>→ system</span></div>
+<div data-r="3">Positions <span>→ accountability?</span></div>
+</div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">At Jolimoi, work went into the system, and rituals with it.</div></div>
+<div class="step" data-step="2"><div class="box">Knowledge followed, with all those routine cognitive tasks that can be encoded.</div></div>
+<div class="step" data-step="3"><div class="box">Only accountability remains. Agents able to reason also make decisions, and we have to understand clearly who answers for what. At Urban Sketchers, there was little besides the mission and that accountability: the agents found nothing to carry away.</div></div>
+</div>
+</section>
+<div class="prose" data-chapter="Urban Sketchers">
+<p class="reveal">From there, one observation is unavoidable: we are inflicting on white-collar workers what we put blue-collar workers through. And it may be in that older story that we should look for what comes next in ours.</p>
+</div>
+<!-- ============ 6 · DIVISION DU TRAVAIL ============ -->
+<section class="chapter" data-chapter="The division of labor" style="--focus: 50% 40%;">
+<img alt="Encyclopédie plate showing a pin-maker's workshop" data-zoom="chapter" src="assets/c6-epinglerie.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">Flashback</div>
+<h2 class="reveal d1">The division of labor</h2>
+<p class="sub reveal d2">From the pin factory to the methods office.</p>
+</div>
+</section>
+<div class="prose" data-chapter="The division of labor">
+<p class="reveal">A plate from Diderot and d'Alembert's <a href="https://en.wikipedia.org/wiki/Encyclop%C3%A9die" rel="noopener" target="_blank"><em>Encyclopédie</em></a> shows a pin-maker's workshop. That is the factory Adam Smith chose, in 1776, to open <a href="https://en.wikipedia.org/wiki/The_Wealth_of_Nations" rel="noopener" target="_blank"><em>The Wealth of Nations</em></a>: ten workers share eighteen operations. I had already drawn <a href="/en/2026/05/15/adam-smith-packs-up-his-pins/" target="_top">a first post</a> from it, but the number deserves a closer look.</p>
+</div>
+<section class="scrolly" data-chapter="The division of labor" data-graphic="smith">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="plabel">Pins per worker per day</div>
+<div style="height:18px"></div>
+<div class="big" id="pinNum">20</div>
+<div class="bigsub"><small id="pinSub">one worker alone, from start to finish</small></div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">One worker alone, doing the whole job from start to finish, would barely make twenty pins a day.</div></div>
+<div class="step" data-step="2"><div class="box">Split among specialists, ten workers turn out forty-eight thousand, or four thousand eight hundred each. The leap lies entirely in the move from generalist to specialist, and it happened without a machine.</div></div>
+<div class="step" data-step="3"><div class="box">We never left this division of labor. The job descriptions shown above are its direct legacy.</div></div>
+</div>
+</section>
+<div class="prose" data-chapter="The division of labor">
+<p class="reveal">Agent factories, those <em>dark factories</em> and <em>insight factories</em> where agents work and cooperate with each other, now offer white-collar workers the same leap in intellectual work. And this time, without even going through the machine tool.</p>
+<p class="reveal">One hundred and thirty-five years later, in 1911, <a href="https://en.wikipedia.org/wiki/Frederick_Winslow_Taylor" rel="noopener" target="_blank">Frederick Winslow Taylor</a> pushes the logic one notch further. Now that the factory has its specialists, he separates those who think from those who do. The worker is asked to stop thinking and follow the method, designed by a methods office that optimizes every move to gain still more productivity.</p>
+</div>
+<figure class="wide narrow reveal">
+<img alt="Portrait of Frederick Winslow Taylor" loading="lazy" src="assets/f-taylor.jpg"/>
+<figcaption>Frederick Winslow Taylor, who separated thinking from doing.</figcaption>
+</figure>
+<div class="prose" data-chapter="The division of labor">
+<p class="reveal">Machines then took over the doing, in the factory as in the office, where white-collar workers have long worked alongside state machines and algorithmic procedures. What held out was the thinking, which machines could not do. The whole question for white-collar workers lies there: can a machine think in our place? It was already tried in the 1980s, and they were called <a href="https://en.wikipedia.org/wiki/Expert_system" rel="noopener" target="_blank">expert systems</a>.</p>
+</div>
+<figure class="wide narrow reveal">
+<img alt="A CADR Lisp Machine on display at the MIT Museum" loading="lazy" src="assets/f-lisp.jpg"/>
+<figcaption>A CADR Lisp Machine, at the MIT Museum.</figcaption>
+</figure>
+<section class="scrolly" data-chapter="The division of labor" data-graphic="experts">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="plabel">What a machine can do with thinking</div>
+<div class="xp">
+<div class="row" data-x="exp">Explicit <span class="s">?</span></div>
+<div class="row" data-x="imp">Implicit <span class="s">?</span></div>
+<div class="row" data-x="data">Data <span class="s">?</span></div>
+<div class="row" data-x="feed">Endless feeding <span class="s">?</span></div>
+<div class="row hallu dim" data-x="hal">Hallucination <span class="s">?</span></div>
+</div>
+<div class="era" id="xpEra">Expert systems, 1980s</div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">These expert systems ran on <a href="https://en.wikipedia.org/wiki/Lisp_machine" rel="noopener" target="_blank">Lisp Machines</a> like the MIT one. These heavy devices of the 1980s and 1990s relied on “if… then” rules that experts encoded by hand. They excelled at the explicit.</div></div>
+<div class="step" data-step="2"><div class="box">The implicit, on the other hand, escaped them, for lack of data to reason with. They had to be fed endlessly: every real-world case nobody had foreseen required one more rule.</div></div>
+<div class="step" data-step="3"><div class="box">Today's models have the data they lacked, and the implicit has opened up.</div></div>
+<div class="step" data-step="4"><div class="box">But by opening the implicit, we inherited hallucination. The expert system, when it did not know, stopped. The agent may not stop at the right moment.</div></div>
+</div>
+</section>
+<div class="prose" data-chapter="The division of labor">
+<p class="reveal">The models' corpus will always remain incomplete, even enriched with our own data. That data will remain, whatever we think, a proxy for reality. That is also why <a href="/en/2026/06/09/pourquoi-le-travail-reel-resiste-toujours-aux-modeles/" target="_top">real work always resists models</a>. We spend hours on context engineering to ward off hallucination, and it will happen anyway. So there will always need to be a human in the loop to feed the model, and someone to answer for what it produces.</p>
+</div>
+<!-- ============ 7 · L'ATELIER ============ -->
+<section class="chapter" data-chapter="Back to the workshop" style="--focus: 55% 50%;">
+<img alt="Orange dominoes arranged in a circle" data-zoom="chapter" src="assets/c7-atelier.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">To conclude</div>
+<h2 class="reveal d1">Back to the workshop</h2>
+<p class="sub reveal d2">What remains when positions fall.</p>
+</div>
+</section>
+<div class="prose" data-chapter="Back to the workshop">
+<p class="reveal">So we are still in Adam Smith's continuity. What remains is to know what tomorrow's organization of work will look like, and for my part, I argue for a real return to the workshop. Smith and Taylor left us four pieces that still form the frame of our organizations:</p>
+<ul class="reveal">
+<li>specialization;</li>
+<li>coordination, the glue invented to connect specialists we had separated;</li>
+<li>the separation of thinking and doing;</li>
+<li>and finally the job description, with everything it carries.</li>
+</ul>
+<p class="reveal">Agents undo them one by one.</p>
+</div>
+<section class="scrolly" data-chapter="Back to the workshop" data-graphic="atelier">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="plabel">What Smith and Taylor left us</div>
+<div class="pillars">
+<div class="pillar" data-p="1"><span class="old">Specialization</span><span class="new">Holistic profile</span></div>
+<div class="pillar" data-p="2"><span class="old">Coordination</span><span class="new">The machine coordinates</span></div>
+<div class="pillar" data-p="3"><span class="old">Thinking ≠ doing</span><span class="new">Who holds the context?</span></div>
+<div class="pillar" data-p="4"><span class="old">Position</span><span class="new">Accountability</span></div>
+</div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="0"><div class="box">These four pieces still structure most companies.</div></div>
+<div class="step" data-step="1"><div class="box">If everyone can acquire everyone's skills, why specialize? I write it with big quotation marks, but we lived it with the analyst. It is now the agents that specialize, and humans become generalists again: T-shaped profiles, both vertical and horizontal.</div></div>
+<div class="step" data-step="2"><div class="box">Agile rituals were the glue holding our separated specialists together, and they fell one by one. No point beating around the bush: coordination will gradually go to the machine. To humans, accountability, over finance, CRM or attribution.</div></div>
+<div class="step" data-step="3"><div class="box">Will context engineering be the new methods office? The machine thinks, but it hallucinates, and someone has to write the context that holds it. The question is who.</div></div>
+<div class="step" data-step="4"><div class="box">That leaves the job description, and on this point I have only one prediction: roles that answer for nothing will disappear.</div></div>
+</div>
+</section>
+<div class="prose" data-chapter="Back to the workshop">
+<p class="reveal">The third point holds a risk, that of replaying Taylor. People would be made to encode their way of working, only to be told afterwards that they will now just execute while others think for them. I don't believe that works. Imposed, encoding will produce a false context, and a wrong context means hallucination.</p>
+<p class="reveal">Those asked to supply the material of their own obsolescence will turn it into <a href="/en/2026/06/15/training-data-is-a-stage/" target="_top">theater</a>. The <a href="https://en.wikipedia.org/wiki/Luddite" rel="noopener" target="_blank">Luddites</a> already smashed looms, and nothing prevents that guerrilla war from playing out again inside our companies. The only context engineering that can hold will be the collective's: carried by practitioners, gathering the reality of the field.</p>
+<p class="reveal">The last point forces us to look at what a job is. It welds two things together: a title, which says what you do, and a signature, which says what you answer for. Agents pull the two apart. They take the doing, and leave the signature to someone… or to no one. A position is a title without a signature: a job with a name, a scope and sometimes a team, answering for no result. It worked like a wall around a scarcity, time, and agents make time abundant. If you lead something without answering for anything, that is exactly what they dissolve.</p>
+<p class="reveal">This point raises a difficulty I do not want to dodge: juniors. It is essential to keep bringing them in, provided we give them responsibility, as Verrocchio did with Leonardo. It is something we still do too little, because responsibility remains attached to the title.</p>
+</div>
+<section class="scrolly" data-chapter="Back to the workshop" data-graphic="fiche2">
+<div class="sticky"><div class="graphic">
+<div class="stack">
+<img alt="The compressed Senior Data Analyst job description" class="on" data-f="1" loading="lazy" src="assets/fiche-3.png"/>
+<img alt="The Senior Data Analyst job description with new responsibilities added in green" data-f="2" loading="lazy" src="assets/fiche-4.png"/>
+</div>
+</div></div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">Let's go back one last time to the analyst's job description, where we left it.</div></div>
+<div class="step" data-step="2"><div class="box">We now have new responsibilities, mostly tied to agents: supervising them, answering for the numbers, evaluating what they produce or maintaining the harness. They are all signatures.</div></div>
+</div>
+</section>
+<div class="prose" data-chapter="Back to the workshop">
+<p class="reveal">Moreover, augmented with finance, legal and the rest, such a job description no longer fits under its title. Should we say staff, builder, solver? Some companies already call all their members <em>Members of Technical Staff</em>. I would lean toward an older word: craftsman.</p>
+</div>
+<p class="pull reveal" data-chapter="Back to the workshop">AI will make your organization obsolete. <span class="accent">Even more, it makes obsolete what the organization defended: its positions.</span></p>
+<div class="prose" data-chapter="Back to the workshop">
+<p class="reveal">That is the workshop to rebuild: holistic profiles, a machine that coordinates, a context held collectively and shared accountability. One test measures how far you are from it. On Monday, take a job description, yours or that of someone on your team, and ask for each line: if an agent takes it over tomorrow, who signs behind it? If nobody does, it was a position.</p>
+</div>
+<!-- ============ ÉPILOGUE ============ -->
+<div class="gap"></div>
+<div class="prose" data-chapter="Epilogue">
+<p class="reveal">To finish, I would like to come back to Verrocchio's workshop. The story is indeed a legend, written decades later by a biographer keen to build the myth of the artist against the craftsman. Verrocchio did not put down his brush. He did turn more toward sculpture, but he kept his eye and his right of approval to the end: looking at each work, adding a final touch and deciding when it was finished. He answered for what came out of his workshop, because it was his responsibility.</p>
+</div>
+<figure class="wide reveal">
+<div class="duo">
+<img alt="Engraved portrait of Andrea del Verrocchio" loading="lazy" src="assets/f-verrocchio.jpg"/>
+<img alt="Presumed red-chalk self-portrait of Leonardo da Vinci" loading="lazy" src="assets/f-leonard.jpg"/>
+</div>
+<figcaption>Andrea del Verrocchio, in a 16th-century engraving, and the presumed self-portrait of Leonardo da Vinci.</figcaption>
+</figure>
+<div class="prose" data-chapter="Epilogue">
+<p class="reveal">Leonardo, in this story, is your agent. This genius brought into the workshop a technique from Flanders, oil painting, from which he would draw the <em>sfumato</em> he perfected until his death, and which the angel already promises. Yet he signed nothing. The painting left the workshop under his master's name, and Leonardo was only one hand of the collective that made the work possible.</p>
+<p class="reveal">AI will make your organization obsolete, if you have one: that is, if it only stands thanks to its positions. The workshop will survive, as long as someone answers for what comes out of it.</p>
+</div>
+<footer class="end" data-chapter="Epilogue">
+<div class="prose">
+<p>Based on the talk “AI will make your organization obsolete. If you have one.”, Forward Data Conference, November 16, 2026.</p>
+<p>Images: <em>The Baptism of Christ</em>, Andrea del Verrocchio and Leonardo da Vinci, around 1475, Uffizi Gallery; oil painting workshop after Jan van der Straet, <em>Nova Reperta</em>; “Épinglier” plate from the <em>Encyclopédie</em>, 1762; portrait of Frederick Winslow Taylor; engraved portrait of Andrea del Verrocchio; presumed self-portrait of Leonardo da Vinci, Royal Library of Turin, all in the public domain. CADR Lisp Machine, MIT Museum, CC0, via Wikimedia Commons. Dominoes and job descriptions: Alexis Blandin.</p>
+<p style="margin-top:1.6em"><a href="/en/work/" target="_top">← All work</a></p>
+</div>
+</footer>
+<script src="/apps/longread/longread.js"></script>
+<script>
+(() => {
+  const { $, $$, countTo, fr } = Longread;
+  const swap = (sel, n) => $$(sel + ' img').forEach(i => i.classList.toggle('on', +i.dataset.f === n));
+
+  Longread.init({
+    backlog(step) {
+      const s = +step;
+      countTo($('#blNum'), s >= 3 ? 0 : 1000, { fmt: v => fr(Math.round(v)) });
+      $('#blWhen').textContent = ['', 'pushed from sprint to sprint', 'after Black Friday', 'a few weeks later'][s];
+    },
+    rituels(step) {
+      const s = +step;
+      $$('.rit li').forEach(li => li.classList.toggle('gone', s >= +li.dataset.g));
+      $('#ritVerdict').classList.toggle('on', s >= 4);
+    },
+    declic(step) {
+      const s = +step;
+      $('#ck2').classList.toggle('off', s < 2);
+      $('#ck2').classList.toggle('done', s >= 2);
+      $('#ckSub').textContent = s >= 2 ? 'Both analyses delivered and verified.' : 'Two complex analyses requested in a meeting.';
+    },
+    fiche(step) { swap('[data-graphic="fiche"]', +step); },
+    fiche2(step) { swap('[data-graphic="fiche2"]', +step); },
+    recap(step) {
+      const s = +step;
+      $$('.recap div').forEach(d => d.classList.toggle('on', +d.dataset.r <= s));
+    },
+    smith(step) {
+      const s = +step;
+      countTo($('#pinNum'), s >= 2 ? 4800 : 20, { fmt: v => fr(Math.round(v)) });
+      $('#pinSub').textContent = s >= 2 ? 'ten workers, eighteen operations' : 'one worker alone, from start to finish';
+    },
+    experts(step) {
+      const s = +step;
+      const state = {
+        1: { exp: 'ok', imp: '', data: '', feed: '', hal: '' },
+        2: { exp: 'ok', imp: 'ko', data: 'ko', feed: 'ko', hal: '' },
+        3: { exp: 'ok', imp: 'ok', data: 'ok', feed: 'ko', hal: '' },
+        4: { exp: 'ok', imp: 'ok', data: 'ok', feed: 'ko', hal: 'ko' },
+      }[s];
+      const label = { ok: 'yes', ko: 'no', '': '?' };
+      $$('.xp .row').forEach(r => {
+        const k = r.dataset.x, v = state[k], b = $('.s', r);
+        b.className = 's' + (v ? ' ' + v : '');
+        b.textContent = k === 'feed' && v === 'ko' ? 'always' : k === 'hal' && v === 'ko' ? 'appears' : label[v];
+        r.classList.toggle('dim', k === 'hal' ? s < 4 : (s === 1 && k !== 'exp'));
+      });
+      $('#xpEra').textContent = s >= 3 ? 'Language models, today' : 'Expert systems, 1980s';
+    },
+    atelier(step) {
+      const s = +step;
+      $$('.pillar').forEach(p => {
+        const n = +p.dataset.p;
+        p.classList.toggle('flip', n <= s);
+        p.classList.toggle('focus', n === s);
+      });
+    },
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<title>Databricks Cost Management</title>
+<meta content="Controlling Databricks costs: read the bill, tag, query the system tables, choose the compute, do the Photon math. Field notes from Jolimoi." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="/apps/longread/longread.css" rel="stylesheet"/>
+<script src="/assets/app-theme.js"></script>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  /* Facture */
+  .inv-sec { border-top: 2px solid var(--ink); padding-top: 10px; margin-top: 22px; transition: opacity .45s; }
+  .inv-sec h4 { margin: 0 0 8px; font-size: 18px; font-weight: 600; display: flex; justify-content: space-between; }
+  .inv-sec h4 span { font-weight: 400; color: var(--muted); font-size: 15px; font-style: italic; }
+  .inv-line { display: flex; justify-content: space-between; font-size: 18px; padding: 6px 8px; margin: 0 -8px; border-radius: 4px; transition: background-color .4s; }
+  .inv-line i { font-style: normal; color: var(--muted); font-family: var(--mono); font-size: 14px; }
+  .inv-line.hl { background: var(--mark); }
+  .dim { opacity: .3; }
+
+  /* Cluster */
+  .nodes { display: flex; gap: 14px; flex-wrap: wrap; margin: 22px 0 26px; min-height: 120px; }
+  .node { width: 150px; border: 2px solid var(--ink); border-radius: 8px; padding: 12px 14px; background: var(--bg); font-size: 15px; line-height: 1.35; opacity: 0; transform: scale(.85); transition: opacity .5s, transform .5s; }
+  .node.on { opacity: 1; transform: none; }
+  .node b { display: block; font-size: 17px; margin-bottom: 4px; }
+  .node.drv { border-color: var(--c1); }
+  .node.drv b { color: var(--c1); }
+  .meter { display: flex; align-items: baseline; gap: 14px; }
+  .meter .big { font-size: clamp(56px, 7vw, 96px); line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .meter span { font-size: 22px; }
+  .badges { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+  .badge { font: 13px var(--mono); padding: 3px 9px; border-radius: 4px; background: var(--bg); border: 1px solid var(--line); }
+
+  /* Tags */
+  .res { background: var(--bg); border: 2px solid var(--ink); border-radius: 8px; padding: 18px 20px; }
+  .res .id { font: 15px var(--mono); color: var(--muted); }
+  .res .name { font-size: 24px; margin: 4px 0 14px; min-height: 1.4em; transition: opacity .4s; }
+  .tags { display: flex; flex-direction: column; gap: 8px; }
+  .tag { display: flex; gap: 12px; font: 15px var(--mono); padding: 6px 10px; border-radius: 4px; background: var(--paper); opacity: 0; transform: translateX(-10px); transition: opacity .45s, transform .45s; }
+  .tag.on { opacity: 1; transform: none; }
+  .tag b { color: var(--accent); font-weight: 600; min-width: 170px; }
+  .split { display: flex; gap: 10px; margin-top: 18px; opacity: 0; transition: opacity .5s; }
+  .split.on { opacity: 1; }
+  .split div { flex: 1; border-radius: 6px; padding: 10px 12px; color: var(--on-accent); font-size: 15px; line-height: 1.3; }
+
+  /* Nom d'instance */
+  .iname { font: clamp(36px, 5.4vw, 80px)/1.1 var(--mono); letter-spacing: .02em; text-align: center; margin: 20px 0 30px; }
+  .iname span { transition: color .4s, background-color .4s; border-radius: 6px; padding: 0 2px; }
+  .iname span.hl { color: var(--on-accent); background: var(--accent); }
+  .ilegend { text-align: center; font-size: 26px; min-height: 2.6em; }
+  .ilegend small { display: block; font-size: 17px; color: var(--muted); font-style: italic; }
+
+  /* Savings Plans */
+  .sp-row { display: flex; justify-content: space-between; align-items: baseline; padding: 14px 0; border-bottom: 1px solid var(--line); transition: opacity .45s; }
+  .sp-row .lbl { font-size: 18px; }
+  .sp-row .val { font-size: clamp(34px, 4vw, 54px); font-variant-numeric: tabular-nums; }
+  .sp-row.save .val { color: var(--accent); }
+
+  /* Photon */
+  .ph { display: grid; grid-template-columns: 130px 1fr 120px; gap: 14px; align-items: center; margin: 16px 0; }
+  .ph .n { font-size: 19px; }
+  .ph .track { height: 38px; background: var(--bg); border: 1px solid var(--line); border-radius: 4px; overflow: hidden; }
+  .ph .fill { height: 100%; width: 0; transition: width 1s cubic-bezier(.2,.7,.2,1); }
+  .ph .v { font: 18px var(--mono); text-align: right; }
+  .calc { background: var(--paper); border-radius: 10px; padding: 28px 30px; }
+  .calc input[type=range] { width: 100%; accent-color: var(--accent); margin: 14px 0 6px; }
+  .calc .out { font-size: 30px; margin-top: 10px; }
+  .calc .out b { color: var(--accent); font-weight: 400; }
+
+  table.fam { min-width: 640px; }
+  table.fam td:first-child { font-weight: 600; white-space: nowrap; }
+  table.fam td:nth-child(2) { font-family: var(--mono); font-size: 14px; white-space: nowrap; }
+</style>
+</head>
+<body>
+<header aria-hidden="true" id="bar"><span class="t">Databricks Cost Management</span>
+<span class="c" id="barChapter"></span>
+<span class="p" id="barProgress"></span></header>
+<section class="hero" data-chapter="" id="hero">
+<img alt="Hands fanning out a wad of hundred-dollar bills" data-zoom="hero" src="assets/billets.jpg"/>
+<div class="veil"></div>
+<div class="inner">
+<div class="kicker">Jolimoi Tech · Long read</div>
+<h1>Databricks<br/>Cost Management</h1>
+<p class="lede">You pay for Databricks twice: the cloud that runs the machines, and DBUs, the license metered by the second. Read, tag, measure, then choose the compute: field notes from a startup on a tight budget.</p>
+<p class="by">By Alexis Blandin <span>· 9 min read</span></p>
+</div>
+<div class="scroll-cue">Scroll down</div>
+</section>
+<div class="gap s"></div>
+<div class="prose" data-chapter="Context">
+<p class="note reveal">This text went with a talk given at a Databricks meetup, where we were invited to share how we manage our costs. It first appeared on the Jolimoi tech blog in June 2024.</p>
+<p class="first reveal">This is not about code optimization. Costs also depend on performance, from modeling to storage, but that topic deserves its own articles. This one covers managing and controlling Databricks costs, one topic after another.</p>
+<p class="reveal">Every company has its own view of its cloud spending, and Databricks is no exception. Here is ours, at Jolimoi:</p>
+<ul>
+<li class="reveal">a limited budget, R&amp;D projects included;</li>
+<li class="reveal">as a startup, no resource wasted without justification: the budget follows a fixed percentage of revenue, readjusted every month on the previous month, so with no room to maneuver;</li>
+<li class="reveal">Databricks is used mostly for ETL and warehousing (<code>pip install dbt-databricks</code>);</li>
+<li class="reveal">we run on AWS;</li>
+<li class="reveal">we do not manage petabytes.</li>
+</ul>
+</div>
+<!-- ============ POSTE 1 ============ -->
+<section class="chapter" data-chapter="Item 1 · Read the bill" style="--focus: 50% 50%;">
+<img alt="A pile of receipts in black and white" data-zoom="chapter" src="assets/p1-tickets.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">Item 1</div>
+<h2 class="reveal d1">Read the bill</h2>
+<p class="sub reveal d2">Before optimizing, know what you pay for.</p>
+</div>
+</section>
+<div class="prose" data-chapter="Item 1 · Read the bill">
+<p class="reveal">It sounds obvious: start by understanding what the spending is made of. Databricks pricing looks more complex than other solutions' because it comes in two parts.</p>
+</div>
+<section class="scrolly" data-chapter="Item 1 · Read the bill" data-graphic="invoice">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="plabel">What a cluster costs</div>
+<div class="inv-sec" id="invCloud">
+<h4>Cloud bill <span>AWS</span></h4>
+<div class="inv-line" data-l="cloud">Data transfer <i>cloud</i></div>
+<div class="inv-line" data-l="cloud">Compute (EC2 instances) <i>cloud</i></div>
+<div class="inv-line" data-l="cloud">Storage <i>cloud</i></div>
+</div>
+<div class="inv-sec" id="invDbu">
+<h4>Databricks bill <span>license</span></h4>
+<div class="inv-line" data-l="dbu">DBU consumption <i>per second</i></div>
+</div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">A Databricks cluster produces two bills.</div></div>
+<div class="step" data-step="2"><div class="box"><strong>Cloud costs</strong>, AWS in our case: mostly data transfer, compute and storage.</div></div>
+<div class="step" data-step="3"><div class="box"><strong>Databricks consumption</strong>, a kind of license counted in DBUs (DataBricks Units). It mostly follows the compute you put behind it: the bigger the cluster, the more you pay. It is billed on time consumed, by the second.</div></div>
+</div>
+</section>
+<section class="scrolly" data-chapter="Item 1 · Read the bill" data-graphic="cluster">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="plabel">A cluster, its nodes, its DBUs</div>
+<div class="nodes">
+<div class="node drv on"><b>Driver</b>30.5 GB<br/>4 cores</div>
+<div class="node" data-n="1"><b>Worker 1</b>30.5 GB<br/>4 cores</div>
+<div class="node" data-n="2"><b>Worker 2</b>30.5 GB<br/>4 cores</div>
+</div>
+<div class="meter"><span class="big" id="dbuMeter">4</span><span>DBU/h</span></div>
+<div class="badges"><span class="badge">i3.xlarge</span><span class="badge">Photon</span><span class="badge">Unity Catalog</span><span class="badge">Runtime 13.3</span></div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">One driver and one worker, i3.xlarge with Photon: the cluster consumes 4 DBUs per hour.</div></div>
+<div class="step" data-step="2"><div class="box">Add an identical worker: 6 DBUs per hour. The correlation between the number of instances and the DBUs consumed is clear. Here, one instance is worth 2 DBU/h.</div></div>
+</div>
+</section>
+<div class="prose" data-chapter="Item 1 · Read the bill">
+<p class="reveal">To go further, a few reliable resources:</p>
+<ul>
+<li class="reveal"><a href="https://www.databricks.com/product/pricing" rel="noopener" target="_blank">public pricing</a>;</li>
+<li class="reveal"><a href="https://www.databricks.com/product/pricing/product-pricing/instance-types" rel="noopener" target="_blank">the pricing calculator</a>;</li>
+<li class="reveal"><a href="https://docs.databricks.com/en/lakehouse-architecture/cost-optimization/best-practices.html" rel="noopener" target="_blank">the Databricks documentation on cost optimization</a>;</li>
+<li class="reveal"><a href="https://www.databricks.com/blog/best-practices-cost-management-databricks" rel="noopener" target="_blank">cost management best practices</a>;</li>
+<li class="reveal"><a href="https://docs.databricks.com/en/admin/account-settings/usage.html" rel="noopener" target="_blank">account settings and usage</a>.</li>
+</ul>
+</div>
+<!-- ============ POSTE 2 ============ -->
+<section class="chapter" data-chapter="Item 2 · Track the spending" style="--focus: 50% 50%;">
+<img alt="Four blank tags hanging from strings" data-zoom="chapter" src="assets/p2-etiquettes.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">Item 2</div>
+<h2 class="reveal d1">Track the spending</h2>
+<p class="sub reveal d2">Tag everything, then query the system tables.</p>
+</div>
+</section>
+<div class="prose" data-chapter="Item 2 · Track the spending">
+<p class="reveal">Once you understand how the bill splits, you have to watch it. The first tool is the account console, which filters usage data by SKU, by workspace and by tag.</p>
+</div>
+<figure class="wide reveal">
+<img alt="Databricks account console: filterable usage chart" loading="lazy" src="/assets/images/databricks-cost/dbks3.png"/>
+<figcaption>The account console: a first read, useful if the tags are set right.</figcaption>
+</figure>
+<div class="prose" data-chapter="Item 2 · Track the spending">
+<p class="reveal">It does not replace a fine-grained cost analysis, but it is enough to start, on one condition: well-configured tags. Tagging remains a classic FinOps practice, and still a relevant one. Databricks sets some tags by default, and anyone can define their own convention.</p>
+</div>
+<section class="scrolly" data-chapter="Item 2 · Track the spending" data-graphic="tags">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="plabel">A resource, before and after tags</div>
+<div style="height:14px"></div>
+<div class="res">
+<div class="id">cluster_id: 0617-084512-x7k2p9qa</div>
+<div class="name" id="resName">???</div>
+<div class="tags">
+<div class="tag" data-g="2"><b>jm:application</b>dbt-nightly</div>
+<div class="tag" data-g="2"><b>jm:domain</b>data</div>
+<div class="tag" data-g="2"><b>jm:role</b>ETL</div>
+<div class="tag" data-g="3"><b>jm:environment</b>production</div>
+<div class="tag" data-g="3"><b>jm:owner</b>data team</div>
+<div class="tag" data-g="4"><b>jm:managedBy</b>terraform</div>
+<div class="tag" data-g="4"><b>jm:taggingVersion</b>2</div>
+</div>
+</div>
+<div class="split" id="split">
+<div style="background:var(--c1)">Data<br/><small>show-back</small></div>
+<div style="background:var(--c2)">Marketing<br/><small>charge-back</small></div>
+<div style="background:var(--c3)">Product<br/><small>charge-back</small></div>
+</div>
+<div class="pfoot">Sample identifier and values.</div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">Without tags, a resource boils down to an identifier. Nobody knows what it is for or who pays for it.</div></div>
+<div class="step" data-step="2"><div class="box">At Jolimoi, every cloud asset carries the same tags, Databricks included (except endpoints, which refused colons). <strong>jm:application</strong> is the most basic: feature, project, whatever the name, it is the key identifier of the usage. <strong>jm:domain</strong> names a division, a team or a business domain (marketing, data). <strong>jm:role</strong> states the function: front, back, security, ETL, data science.</div></div>
+<div class="step" data-step="3"><div class="box"><strong>jm:environment</strong>: production, integration, staging, sandbox. <strong>jm:owner</strong>: the key stakeholder, project owner, analyst or technical contact, in short the person responsible for the asset on the billing side.</div></div>
+<div class="step" data-step="4"><div class="box"><strong>jm:managedBy</strong> says how the asset was built: Terraform, CloudFormation, or nothing at all, meaning by hand. And <strong>jm:taggingVersion</strong>, because tagging conventions have versions too.</div></div>
+<div class="step" data-step="5"><div class="box">These tags give more readable information than a cluster ID. Above all, they enable show-back and charge-back to other business units, useful when the IT budget is spread across the company.</div></div>
+</div>
+</section>
+<div class="prose" data-chapter="Item 2 · Track the spending">
+<p class="reveal">Usage data is available through several channels: the API, <a href="https://docs.databricks.com/en/admin/account-settings/billable-usage-delivery.html" rel="noopener" target="_blank">delivery to S3</a> and system tables, the last two still in preview at the time of writing, in June 2024.</p>
+<p class="reveal">To use this data in detail, go through the system tables: <code>system.billing.usage</code> for usage, <code>system.billing.list_prices</code> for the price of each Databricks SKU at a given time.</p>
+</div>
+<figure class="wide reveal">
+<img alt="Schema of the system.billing.usage table in Catalog Explorer" loading="lazy" src="/assets/images/databricks-cost/dbks5.png" style="max-width:520px;margin:0 auto"/>
+<figcaption>The schema of <code>system.billing.usage</code>.</figcaption>
+</figure>
+<div class="prose" data-chapter="Item 2 · Track the spending">
+<p class="reveal">Databricks provides a <a href="https://docs.databricks.com/en/admin/system-tables/billing.html#sample-queries" rel="noopener" target="_blank">list of sample queries and templates</a>. You can also write your own.</p>
+</div>
+<section class="scrolly" data-chapter="Item 2 · Track the spending" data-graphic="sql">
+<div class="sticky"><div class="graphic">
+<pre id="sqlCode"><span class="ln" data-g="sel"><span class="k">SELECT</span></span><span class="ln" data-g="sel">  billing_origin_product</span><span class="ln" data-g="sel">  , usage_date</span><span class="ln" data-g="sel">  , usage.sku_name</span><span class="ln" data-g="price">  , <span class="k">SUM</span>(usage_quantity) <span class="k">AS</span> dbu_count</span><span class="ln" data-g="price">  , <span class="k">CAST</span>(pricing[<span class="s">"default"</span>] <span class="k">AS FLOAT</span>) <span class="k">AS</span> pricing</span><span class="ln" data-g="price">  , (dbu_count * <span class="k">CAST</span>(pricing[<span class="s">"default"</span>] <span class="k">AS FLOAT</span>)) <span class="k">AS</span> total_price</span><span class="ln" data-g="tag">  , custom_tags[<span class="s">"jm:application"</span>] <span class="k">AS</span> application</span><span class="ln" data-g="sel"><span class="k">FROM</span> system.billing.usage</span><span class="ln" data-g="join"><span class="k">INNER JOIN</span> system.billing.list_prices <span class="k">ON</span> usage.cloud = list_prices.cloud</span><span class="ln" data-g="join">  <span class="k">AND</span> usage.sku_name = list_prices.sku_name</span><span class="ln" data-g="join">  <span class="k">AND</span> usage.usage_start_time &gt;= list_prices.price_start_time</span><span class="ln" data-g="join">  <span class="k">AND</span> (</span><span class="ln" data-g="join">    usage.usage_end_time &lt;= list_prices.price_end_time</span><span class="ln" data-g="join">    <span class="k">OR</span> list_prices.price_end_time <span class="k">IS NULL</span></span><span class="ln" data-g="join">  )</span><span class="ln" data-g="grp"><span class="k">GROUP BY</span></span><span class="ln" data-g="grp">  billing_origin_product, usage_date, usage.sku_name</span><span class="ln" data-g="grp">  , pricing[<span class="s">"default"</span>], custom_tags[<span class="s">"jm:application"</span>]</span><span class="ln" data-g="grp"><span class="k">ORDER BY</span> usage_date <span class="k">DESC</span>, dbu_count <span class="k">DESC</span>;</span></pre>
+</div></div>
+<div class="steps">
+<div class="step" data-step="sel"><div class="box">The query starts from <code>system.billing.usage</code>: the product behind the consumption, the day, the SKU.</div></div>
+<div class="step" data-step="join"><div class="box">The join with <code>list_prices</code> finds the price in force at the time of consumption: same cloud, same SKU, and a validity window that contains the usage period, or that is still running.</div></div>
+<div class="step" data-step="price"><div class="box">We sum the DBUs consumed and multiply them by the default price to get a cost.</div></div>
+<div class="step" data-step="tag"><div class="box">The <strong>jm:application</strong> tag becomes a column: cost reads by application, no longer by cluster identifier.</div></div>
+<div class="step" data-step="grp"><div class="box">We group by day, product, SKU and application, from most recent to most expensive.</div></div>
+</div>
+</section>
+<div class="prose" data-chapter="Item 2 · Track the spending">
+<p class="reveal">Another option: the cost observability dashboard published on <a href="https://github.com/databricks/tmm/tree/main/System-Tables-Demo/Serverless-Jobs-Notebooks-PuPr" rel="noopener" target="_blank">GitHub</a>. It does not work very well, and one wonders why it is not in the samples gallery.</p>
+</div>
+<figure class="wide reveal">
+<img alt="Databricks cost observability dashboard" loading="lazy" src="/assets/images/databricks-cost/dbks6.png"/>
+<figcaption>The cost observability dashboard.</figcaption>
+</figure>
+<!-- ============ POSTE 3 ============ -->
+<section class="chapter" data-chapter="Item 3 · Choose the compute" style="--focus: 50% 50%;">
+<img alt="Aisle between two rows of server racks" data-zoom="chapter" src="assets/p3-serveurs.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">Item 3</div>
+<h2 class="reveal d1">Choose the compute</h2>
+<p class="sub reveal d2">Instance families, runtimes, cloud commitments.</p>
+</div>
+</section>
+<div class="prose" data-chapter="Item 3 · Choose the compute">
+<p class="reveal">Each option depends on the use cases, so only a few general recommendations. The first: assess instance types and families. The Databricks UI offers a wide choice: storage- or memory-optimized, general purpose, with GPUs, with or without <a href="https://docs.databricks.com/en/optimizations/disk-cache.html" rel="noopener" target="_blank">Delta cache accelerated</a>.</p>
+</div>
+<figure class="wide reveal">
+<div class="tablewrap">
+<table class="fam">
+<thead><tr><th>Family</th><th>Examples</th><th>Use cases</th><th>Profile</th></tr></thead>
+<tbody>
+<tr><td>General purpose (M)</td><td>m5.large<br/>m5.xlarge</td><td>Balanced compute, memory and networking. Suits a wide variety of applications.</td><td>Moderate CPU and memory</td></tr>
+<tr><td>Compute (C)</td><td>c5.large<br/>c5.xlarge</td><td>Compute-bound applications: batch processing, machine learning inference, data transformations.</td><td>High CPU, little memory</td></tr>
+<tr><td>Memory (R)</td><td>r5.large<br/>r5.xlarge</td><td>Memory-hungry applications: large in-memory caches, real-time big data analytics, high-performance databases.</td><td>Lots of memory, moderate CPU</td></tr>
+<tr><td>Storage (I)</td><td>i3.large<br/>i3.xlarge</td><td>I/O tasks: fast, sequential reads and writes on large volumes, NoSQL, warehousing, large-scale data processing.</td><td>High IOPS, large local storage</td></tr>
+<tr><td>Accelerated (P, G)</td><td>p3.2xlarge<br/>g4dn.xlarge</td><td>Applications that require GPUs: deep learning, AI, video processing, high-performance computing.</td><td>GPUs for parallel computing, high memory bandwidth</td></tr>
+</tbody>
+</table>
+</div>
+<figcaption>AWS instance families, summarized.</figcaption>
+</figure>
+<div class="prose" data-chapter="Item 3 · Choose the compute">
+<p class="reveal">To find the matching EC2 instances, the AWS console remains a good starting point.</p>
+</div>
+<figure class="wide reveal">
+<img alt="AWS EC2 console: comparing instance types" loading="lazy" src="/assets/images/databricks-cost/dbks7.png"/>
+<figcaption>Comparing instances in the EC2 console.</figcaption>
+</figure>
+<div class="prose" data-chapter="Item 3 · Choose the compute">
+<p class="reveal">That leaves reading their names. Each letter has a meaning, detailed in <a href="https://docs.aws.amazon.com/ec2/latest/instancetypes/instance-type-names.html" rel="noopener" target="_blank">the AWS documentation</a>.</p>
+</div>
+<section class="scrolly" data-chapter="Item 3 · Choose the compute" data-graphic="iname">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="plabel">Reading an instance name</div>
+<div class="iname"><span data-p="fam">c</span><span data-p="gen">7</span><span data-p="proc">g</span><span data-p="cap">n</span>.<span data-p="size">xlarge</span></div>
+<div class="ilegend" id="iLegend"></div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="fam"><div class="box">The first letter gives the <strong>family</strong>: c for compute-optimized instances.</div></div>
+<div class="step" data-step="gen"><div class="box">The digit gives the instance <strong>generation</strong>.</div></div>
+<div class="step" data-step="proc"><div class="box">Next comes the <strong>processor family</strong>: g for Graviton, the AWS ARM processor. Careful: Graviton instances do not support some Databricks features.</div></div>
+<div class="step" data-step="cap"><div class="box">An optional letter flags an <strong>additional capability</strong>: n for enhanced networking.</div></div>
+<div class="step" data-step="size"><div class="box">After the dot, the instance <strong>size</strong>.</div></div>
+</div>
+</section>
+<div class="prose" data-chapter="Item 3 · Choose the compute">
+<p class="reveal">Beyond these generalities, the best advice: monitor your workload and watch how the cluster's memory and CPU respond. Same for sizing the driver node.</p>
+<p class="reveal">The Delta cache is not worth dwelling on with recent runtimes: from Databricks Runtime 14.2, the <code>CACHE SELECT</code> command is ignored. Picking the latest runtime almost always brings good news on performance anyway. Just check that your code runs on it.</p>
+<p class="reveal">Not directly tied to Databricks, cloud providers also offer their own discount levers. At AWS: Savings Plans, more flexible and better discounted, and Reserved Instances, which are not the best option. The principle: you commit your consumption on an instance family, and AWS grants you a discount, bigger if you pay part or all of it upfront. AWS even computes recommendations from your past consumption.</p>
+</div>
+<section class="scrolly" data-chapter="Item 3 · Choose the compute" data-graphic="sp">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="plabel">Savings Plans recommendation, per month</div>
+<div style="height:10px"></div>
+<div class="sp-row" data-r="1"><span class="lbl">Current spend, on demand</span><span class="val" data-to="1638.37">$1,638.37</span></div>
+<div class="sp-row" data-r="2"><span class="lbl">Spend after commitment</span><span class="val" data-to="1264.17">$1,264.17</span></div>
+<div class="sp-row save" data-r="3"><span class="lbl">Savings</span><span class="val" data-to="374.20">$374.20</span></div>
+<div class="pfoot">AWS estimate from May 2024: one-year Compute Savings Plan, paid entirely upfront, computed over the last 30 days.</div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">On our account, the recommendation starts from a monthly on-demand spend of 1,638 dollars.</div></div>
+<div class="step" data-step="2"><div class="box">With a commitment, the same consumption costs 1,264 dollars a month.</div></div>
+<div class="step" data-step="3"><div class="box">374 dollars saved every month, 23% of the spend concerned, without touching a line of code. A good starting point.</div></div>
+</div>
+</section>
+<figure class="wide reveal">
+<img alt="AWS console: Savings Plans recommendations" loading="lazy" src="/assets/images/databricks-cost/dbks9.png"/>
+<figcaption>The AWS recommendations screen.</figcaption>
+</figure>
+<!-- ============ POSTE 4 ============ -->
+<section class="chapter" data-chapter="Item 4 · Photon or no Photon" style="--focus: 50% 50%;">
+<img alt="Golden light trails in a long exposure" data-zoom="chapter" src="assets/p4-lumiere.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">Item 4</div>
+<h2 class="reveal d1">Photon or no Photon?</h2>
+<p class="sub reveal d2">Have you really done the math?</p>
+</div>
+</section>
+<div class="prose" data-chapter="Item 4 · Photon or no Photon">
+<p class="reveal">Last point, and not the least. <a href="https://docs.databricks.com/en/compute/photon.html" rel="noopener" target="_blank">According to Databricks</a>, Photon is a cost-effective solution:</p>
+<p class="note reveal">“Photon is a high-performance Databricks-native vectorized query engine that runs your SQL workloads and DataFrame API calls faster to reduce your total cost per workload.”</p>
+<p class="reveal">Photon seems a given when the goal is speed, for instance on a job cluster that has to deliver its results before shutting down. But the math is worth doing.</p>
+</div>
+<section class="scrolly" data-chapter="Item 4 · Photon or no Photon" data-graphic="photon">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="plabel">Same r5d.xlarge driver, runtime 14.3</div>
+<div style="height:16px"></div>
+<div class="ph"><span class="n">Without Photon</span><div class="track"><div class="fill" id="phOff" style="background:var(--in)"></div></div><span class="v">0.9 DBU/h</span></div>
+<div class="ph"><span class="n">With Photon</span><div class="track"><div class="fill" id="phOn" style="background:var(--accent)"></div></div><span class="v">1.8 DBU/h</span></div>
+<div class="pfoot" id="phNote"> </div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">Take the same node, an r5d.xlarge with 32 GB and 4 cores. Without Photon, it consumes 0.9 DBU per hour.</div></div>
+<div class="step" data-step="2"><div class="box">Turn Photon on: 1.8 DBU per hour. By default, Photon means paying double. It is that simple.</div></div>
+<div class="step" data-step="3"><div class="box">The only question that matters: does Photon also cut your time in half?</div></div>
+</div>
+</section>
+<div class="wide" style="max-width:728px">
+<div class="calc reveal">
+<div class="plabel">Do the math</div>
+<label for="speed" style="display:block;margin-top:12px;font-size:18px">Photon makes the job <b id="speedOut">1.5</b> times faster</label>
+<input id="speed" max="4" min="1" step="0.1" type="range" value="1.5"/>
+<div class="out">Job DBU bill: <b id="costOut">×1.33</b></div>
+<div class="pfoot">DBUs only: a shorter job also cuts the instance's cloud bill, which does not double with Photon.</div>
+</div>
+</div>
+<p class="pull reveal" data-chapter="Not yet a conclusion">This is not<span class="accent">(yet) a conclusion.</span></p>
+<div class="prose" data-chapter="Not yet a conclusion">
+<p class="reveal">Still to cover: job and cluster configuration, auto-termination, cluster pools, fleet and spot instances, and SQL warehouses. The principle does not change: two bills, which you only cut once you have learned to read them.</p>
+</div>
+<footer class="end" data-chapter="Not yet a conclusion">
+<div class="prose">
+<p>First published on the Jolimoi tech blog on June 17, 2024, for a Databricks meetup.</p>
+<p>Photos on Unsplash: <a href="https://unsplash.com/@f7photo" rel="noopener" target="_blank">Michael Longmire</a> (opening), <a href="https://unsplash.com/@duskfallcrew" rel="noopener" target="_blank">Duskfall Crew</a>, <a href="https://unsplash.com/@angelekamp" rel="noopener" target="_blank">Angèle Kamp</a>, <a href="https://unsplash.com/@ismailenesayhan" rel="noopener" target="_blank">İsmail Enes Ayhan</a>, <a href="https://unsplash.com/@maximevalcarce" rel="noopener" target="_blank">Maxime Valcarce</a>. Screenshots: Databricks console and AWS console.</p>
+<p style="margin-top:1.6em"><a href="/en/work/" target="_top">← All work</a></p>
+</div>
+</footer>
+<script src="/apps/longread/longread.js"></script>
+<script>
+(() => {
+  const { $, $$, countTo, fr } = Longread;
+  const money = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+  Longread.init({
+    invoice(step) {
+      const s = +step;
+      $('#invCloud').classList.toggle('dim', s === 3);
+      $('#invDbu').classList.toggle('dim', s === 2);
+      $$('.inv-line').forEach(l => l.classList.toggle('hl', (s === 2 && l.dataset.l === 'cloud') || (s === 3 && l.dataset.l === 'dbu')));
+    },
+    cluster(step) {
+      const s = +step;
+      $$('.node[data-n]').forEach(n => n.classList.toggle('on', +n.dataset.n <= s));
+      countTo($('#dbuMeter'), 2 + 2 * s, { fmt: v => fr(Math.round(v)) });
+    },
+    tags(step) {
+      const s = +step;
+      $$('.tag').forEach(t => t.classList.toggle('on', s >= +t.dataset.g));
+      $('#resName').textContent = s >= 2 ? 'dbt-nightly · data · production' : '???';
+      $('#split').classList.toggle('on', s >= 5);
+    },
+    sql(step) {
+      const pre = $('#sqlCode');
+      pre.classList.add('focus');
+      $$('.ln', pre).forEach(l => l.classList.toggle('hl', l.dataset.g === step));
+    },
+    iname(step) {
+      const legend = {
+        fam: ['Family', 'c: compute-optimized'],
+        gen: ['Generation', '7: seventh generation'],
+        proc: ['Processor family', 'g: Graviton'],
+        cap: ['Additional capability', 'n: enhanced networking'],
+        size: ['Size', 'xlarge'],
+      }[step];
+      $$('.iname span').forEach(sp => sp.classList.toggle('hl', sp.dataset.p === step));
+      $('#iLegend').innerHTML = `${legend[0]}<small>${legend[1]}</small>`;
+    },
+    sp(step) {
+      const s = +step;
+      $$('.sp-row').forEach(r => {
+        const on = +r.dataset.r <= s, v = $('.val', r);
+        r.style.opacity = on ? 1 : 0.2;
+        if (on && !r._done) { r._done = true; countTo(v, +v.dataset.to, { from: 0, fmt: money }); }
+      });
+    },
+    photon(step) {
+      const s = +step;
+      $('#phOff').style.width = '45%';
+      $('#phOn').style.width = s >= 2 ? '90%' : '0';
+      $('#phNote').textContent = s >= 3 ? 'The job has to run twice as fast for the DBU bill to stay flat.' : ' ';
+    },
+  });
+
+  const speed = $('#speed');
+  const upd = () => {
+    const v = +speed.value, ratio = 2 / v;
+    $('#speedOut').textContent = v.toFixed(1);
+    const pct = Math.round((ratio - 1) * 100);
+    $('#costOut').textContent = `×${ratio.toFixed(2)} (${pct > 0 ? '+' : ''}${pct}%)`;
+  };
+  speed.addEventListener('input', upd); upd();
+})();
+</script>
+</body>
+</html>

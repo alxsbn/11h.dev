@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<title>The Bottleneck Will Always Be Human</title>
+<meta content="In three years, the Jolimoi Data Team multiplied its PRs per person by sixteen. The bottleneck moved four times and always comes back to the same place: human time." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="/apps/longread/longread.css" rel="stylesheet"/>
+<script src="/assets/app-theme.js"></script>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  /* Ouverture typographique : une colonne de marcheurs, Herbie traîne derrière. */
+  .hero { background: var(--paper); }
+  .trail { position: absolute; inset: 7vh 0 auto 0; height: 30%; display: flex; align-items: flex-start; justify-content: center; pointer-events: none; }
+  .trail svg { width: min(760px, 82vw); max-height: 100%; height: auto; overflow: visible; }
+  .trail .path { fill: none; stroke: var(--line); stroke-width: 3; stroke-dasharray: 2 10; stroke-linecap: round; }
+  .trail .w { fill: var(--ink); }
+  .trail .herbie { fill: var(--accent); }
+  .trail .herbie-l { font: 13px var(--mono); fill: var(--accent); letter-spacing: .14em; }
+  @media (prefers-reduced-motion: no-preference) {
+    .trail .w { animation: walk 3.2s ease-in-out infinite; }
+    .trail .w:nth-child(odd) { animation-delay: -1.6s; }
+    @keyframes walk { 50% { transform: translateY(-3px); } }
+  }
+
+  /* Le pipeline des quatre temps */
+  .pipe { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 14px; margin-top: 26px; }
+  .cell {
+    position: relative; border: 2px solid transparent; border-radius: 8px; background: var(--bg);
+    padding: 22px 10px 14px; text-align: center; min-height: 96px;
+    transition: background-color .45s, color .45s, border-color .45s, opacity .45s;
+  }
+  .cell h4 { margin: 0; font-size: 20px; font-weight: 600; line-height: 1.2; }
+  .cell .who { display: block; margin-top: 4px; font-size: 14px; line-height: 1.3; color: var(--muted); transition: color .45s; }
+  .cell.agent { border-color: var(--accent); }
+  .cell.goulot { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+  .cell.goulot .who { color: color-mix(in srgb, var(--on-accent) 78%, var(--accent)); }
+  .badge {
+    position: absolute; top: -13px; left: 50%; transform: translateX(-50%) scale(.6); opacity: 0;
+    background: var(--ink); color: var(--bg); border-radius: 999px; padding: 3px 11px;
+    font: 600 11px var(--mono); letter-spacing: .14em; transition: opacity .35s, transform .35s;
+  }
+  .cell.goulot .badge { opacity: 1; transform: translateX(-50%) scale(1); }
+  .tag {
+    position: absolute; top: -11px; left: 12px; background: var(--bg); border: 1px solid var(--line);
+    border-radius: 999px; padding: 1px 9px; font: 600 10px var(--mono); letter-spacing: .14em; color: var(--muted);
+  }
+  .cell.blank { background: transparent; border: 0; min-height: 0; padding: 0; }
+  .harness { opacity: 0; transform: translateY(-10px); transition: opacity .5s, transform .5s; pointer-events: none; }
+  .split .harness { opacity: 1; transform: none; }
+  .lane { display: none; }
+  .split .lane { display: inline-block; }
+  .arrow { grid-column: 1 / -1; height: 0; }
+  .metric { display: flex; align-items: baseline; gap: 14px; margin-top: 30px; padding-top: 14px; border-top: 2px solid var(--ink); }
+  .metric .n { font: 600 44px/1 var(--mono); color: var(--accent); min-width: 2.4em; }
+  .metric .l { font-size: 16px; color: var(--muted); font-style: italic; }
+  .stage { font: 600 13px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .stage b { color: var(--ink); font-family: var(--serif); font-size: 22px; letter-spacing: 0; text-transform: none; margin-left: 10px; font-weight: 400; }
+  .step .box p + p { margin-top: .8em; }
+  .step .box h3 { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 0 0 .6em; font-family: var(--mono); font-weight: 600; }
+  @media (max-width: 900px) {
+    .pipe { gap: 10px 6px; margin-top: 16px; }
+    .cell { padding: 18px 4px 10px; min-height: 74px; }
+    .cell h4 { font-size: 14px; }
+    .cell .who { font-size: 11px; }
+    .badge { font-size: 9px; padding: 2px 7px; }
+    .tag { font-size: 8px; left: 4px; }
+    .metric .n { font-size: 32px; }
+    .metric .l { font-size: 13px; }
+    .stage b { font-size: 17px; }
+  }
+</style>
+</head>
+<body>
+<header aria-hidden="true" id="bar"><span class="t">The Bottleneck Will Always Be Human</span>
+<span class="c" id="barChapter"></span>
+<span class="p" id="barProgress"></span></header>
+<section class="hero" data-chapter="" id="hero">
+<div aria-hidden="true" class="trail">
+<svg viewbox="0 0 1000 220">
+<path class="path" d="M20 170 C 200 60, 360 200, 520 120 S 820 40, 980 90"></path>
+<g>
+<circle class="w" cx="960" cy="84" r="9"></circle>
+<circle class="w" cx="925" cy="77" r="9"></circle>
+<circle class="w" cx="890" cy="72" r="9"></circle>
+<circle class="w" cx="852" cy="70" r="9"></circle>
+<circle class="w" cx="815" cy="72" r="9"></circle>
+<circle class="w" cx="776" cy="78" r="9"></circle>
+<circle class="w" cx="738" cy="86" r="9"></circle>
+</g>
+<circle class="herbie" cx="372" cy="160" r="11"></circle>
+<text class="herbie-l" text-anchor="middle" x="372" y="196">HERBIE</text>
+</svg>
+</div>
+<div class="veil" style="background:linear-gradient(0deg, rgba(var(--paper-rgb),1) 0%, rgba(var(--paper-rgb),.95) 40%, rgba(var(--paper-rgb),0) 70%)"></div>
+<div class="inner">
+<div class="kicker">Long read · Jolimoi Data Team</div>
+<h1 style="font-size:clamp(44px, 6.4vw, 96px)">The Bottleneck Will Always Be Human</h1>
+<p class="lede">In three years, we multiplied our pull requests per person by sixteen. The bottleneck moved four times, and each time it came back to us.</p>
+<p class="by">By Alexis Blandin <span>· October 30, 2026 · 5 min read</span></p>
+</div>
+<div class="scroll-cue">Scroll down</div>
+</section>
+<div class="gap s"></div>
+<div class="prose" data-chapter="Sixteen times more">
+<p class="first reveal">Between October 2023 and October 2026, the Jolimoi Data Team opened five times more pull requests with three times fewer people. Per person, the volume grew sixteenfold in three years, including a factor of seven in the last year alone.</p>
+<p class="reveal">These numbers would make a nice conference slide, which is exactly why they interest me so little. Looking at them closely, I saw something else. Each time agents absorbed a step of our work, the bottleneck moved. Then it came back to settle in the same place, with us, like the hiker you always find at the back of the column.</p>
+</div>
+<p class="pull reveal" data-chapter="Herbie walks in front">The troop never moves faster<span class="accent">than its slowest hiker.</span></p>
+<div class="prose" data-chapter="Herbie walks in front">
+<p class="reveal">This phenomenon has had a name since 1984. Eliyahu Goldratt told it in <em>The Goal</em>, an industrial novel in which a plant manager, Alex Rogo, joins his son's scout hike. The column stretches out, the fastest race ahead and the gaps widen. Rogo ends up understanding that the troop never moves faster than Herbie, the slowest boy, however eager the others are.</p>
+<p class="reveal">Speeding up a link that is not Herbie changes nothing at the finish, and relieving Herbie reveals the next Herbie. Goldratt drew the theory of constraints from it, which we lived through again in four stages without rereading it.</p>
+</div>
+<section class="scrolly" data-chapter="Four stages" data-graphic="pipe">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="stage" id="stage">Stage 1<b id="stageName">Legacy</b></div>
+<div class="pipe" id="pipe">
+<div class="cell" data-k="spec"><span class="badge">BOTTLENECK</span><h4>Specify</h4><span class="who"></span></div>
+<div class="cell" data-k="code"><span class="badge">BOTTLENECK</span><h4>Code</h4><span class="who"></span></div>
+<div class="cell" data-k="review"><span class="badge">BOTTLENECK</span><span class="tag lane">BUSINESS</span><h4>Review</h4><span class="who"></span></div>
+<div class="cell" data-k="merge"><span class="badge">BOTTLENECK</span><h4>Merge</h4><span class="who"></span></div>
+<div class="cell blank harness"></div>
+<div class="cell blank harness"></div>
+<div class="cell harness agent" data-k="hreview"><span class="tag">HARNESS</span><h4>Review</h4><span class="who">agents</span></div>
+<div class="cell harness agent" data-k="hmerge"><h4>Merge</h4><span class="who">agents</span></div>
+</div>
+<div class="metric"><span class="n" id="lines">15</span><span class="l" id="metricLabel">lines in a median PR</span></div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box">
+<h3>Stage 1, legacy</h3>
+<p>Before agents, our Herbie was called the calendar. A good part of the work consisted in planning, then protecting time slots to produce. The constraint sat upstream, at the specification step, because every hour of focus had to be bargained against a meeting.</p>
+<p>A median PR was then about fifteen lines, which gives the size of the bites we managed to swallow between two appointments.</p>
+</div></div>
+<div class="step" data-step="2"><div class="box">
+<h3>Stage 2, the slot machine</h3>
+<p>The first agentic coding sessions freed up the calendar, and the bottleneck slid one notch. We produced more, but by hand, with a human at the wheel of every session. And a session driven by a human always ends up drifting.</p>
+<p>You make the topic more complex, you add “just one more thing”, because the machine answers right away and trying again costs nothing. That is the spring of the slot machine, where every pull promises the next one will be the winner. The PR ended up far from the original intent.</p>
+</div></div>
+<div class="step" data-step="2b"><div class="box">
+<p>The median PR size went from 15 to 100 lines. Those PRs were too deep for a human to review calmly. The constraint had settled in the code, or rather in whoever held the wheel.</p>
+<p>We were limited by our time and our level of focus, whereas an agent does what it is asked, to the letter and without tiring. Herbie was us, with a heavier and heavier backpack.</p>
+</div></div>
+<div class="step" data-step="3"><div class="box">
+<h3>Stage 3, the dark factory</h3>
+<p>Except our goal was never to produce more, but to execute better. So we let the agents run as a black box on well-framed tasks, in what the industry calls a <a href="/en/2026/03/05/the-dark-mine/" target="_top">dark factory</a>, a plant that runs with the lights off. The median PR size fell back to 40 lines.</p>
+<p>A PR waited about an hour at the median before being merged. Most of that hour belonged to the agents, which reviewed each other until every PR was mergeable.</p>
+</div></div>
+<div class="step" data-step="3b"><div class="box">
+<p>Each PR became simpler to review, but their number created a new problem. There was too much to review and too much to merge. The bottleneck had landed at the end of the chain, on the merge button, and that button stayed in a human hand.</p>
+</div></div>
+<div class="step" data-step="3c"><div class="box">
+<p>Over time, a new codebase grew inside our monorepo. About 60% of PRs dealt with our harness, the tooling that frames and guides the agents. Half of them came out of retro loops run by the agents themselves.</p>
+<p>Agents are very good at filling a backlog and specifying a need from a simple intent. October is not over, and for the first time we will pass a thousand issues created in Linear in a single month.</p>
+</div></div>
+<div class="step" data-step="4"><div class="box">
+<h3>Stage 4, self-learning</h3>
+<p>These issues do not come out of nowhere. They come from ideas gleaned during sessions and from feedback loops built on the intent logs of our business teams. Those logs keep track of what each person was looking for when they asked their question. The harness started evolving without us, like a column marching on without waiting for its leader.</p>
+</div></div>
+<div class="step" data-step="4b"><div class="box">
+<p>It was time to let it run itself. Agents now merge harness PRs on their own, and we stay in control through an escalation process that brings up what deserves a human look.</p>
+<p>The chain then split in two. On the harness side, agents specify, code, review and merge on their own. On the business side, a human reviews with them and keeps the last word on the merge, and that is where the bottleneck settled back in.</p>
+</div></div>
+</div>
+</section>
+<p class="pull reveal" data-chapter="Herbie's backpack">Only one thing has not moved in three years.<span class="accent">Human time.</span></p>
+<div class="prose" data-chapter="Herbie's backpack">
+<p class="reveal">Human time is as constrained as in 2023, with the same number of hours in a day and the same focus fraying in the late afternoon. We multiplied by sixteen what one person pushes through the chain without gaining a single hour of attention.</p>
+<p class="reveal">Goldratt did not try to make Herbie faster, because that was impossible. Rogo puts him at the head of the column so nobody outpaces him, then spreads the contents of his backpack among the other scouts. Without planning it, that is what we did. Agents now carry everything that needs no decision, and escalation puts the human where their slowness matters, on the choices that commit the business.</p>
+<p class="reveal">One question remains that Goldratt did not have to ask, because his scouts did not lay out the trail themselves. Our agents fill the backlog faster than we can read it, and every issue they create adds a mile to Herbie's hike. The day his backpack is empty, someone will still have to decide who sets the length of the trail.</p>
+</div>
+<footer class="end" data-chapter="Herbie's backpack">
+<div class="prose">
+<p>Published October 30, 2026. A first version appeared on LinkedIn.</p>
+<p>Eliyahu M. Goldratt and Jeff Cox, <em>The Goal</em>, 1984.</p>
+<p style="margin-top:1.6em"><a href="/en/work/" target="_top">← All work</a></p>
+</div>
+</footer>
+<script src="/apps/longread/longread.js"></script>
+<script>
+(() => {
+  const { $, $$ } = Longread;
+  // Chaque temps : qui tient chaque étape, où est le goulot, quelles étapes sont confiées aux agents.
+  const T = {
+    1: { name: 'Legacy', who: { spec: 'human', code: 'human', review: 'human', merge: 'human' },
+         goulot: 'spec', agent: [], lines: 15, label: 'lines in a median PR' },
+    2: { name: 'The slot machine', who: { spec: 'human', code: 'drifting session', review: 'human + agent', merge: 'human' },
+         goulot: 'code', agent: ['review'], lines: 100, label: 'lines in a median PR' },
+    3: { name: 'The dark factory', who: { spec: 'human', code: 'agents', review: 'agent + human', merge: 'human' },
+         goulot: 'merge', agent: ['code', 'review'], lines: 40, label: 'lines in a median PR' },
+    4: { name: 'Self-learning', who: { spec: 'agent + human', code: 'agents', review: 'agent + human', merge: 'human' },
+         goulot: 'merge', agent: ['spec'], lines: 1000, label: 'Linear issues in October, a record in sight' },
+  };
+  Longread.init({
+    pipe(step, sc) {
+      const s = T[parseInt(step, 10)];
+      $('#stage').firstChild.textContent = `Stage ${parseInt(step, 10)}`;
+      $('#stageName').textContent = s.name;
+      $$('.cell[data-k]', sc).forEach(c => {
+        const k = c.dataset.k;
+        if (!(k in s.who)) return;
+        c.querySelector('.who').textContent = s.who[k];
+        c.classList.toggle('goulot', s.goulot === k);
+        c.classList.toggle('agent', s.agent.includes(k));
+      });
+      $('#pipe').classList.toggle('split', step.startsWith('4'));
+      $('#metricLabel').textContent = s.label;
+      $('#lines').textContent = Longread.fr(s.lines) + (s.lines >= 1000 ? '+' : '');
+    },
+  });
+})();
+</script>
+</body>
+</html>

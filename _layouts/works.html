@@ -36,6 +36,8 @@ layout: default
       {%- assign work_title = work.title -%}
       {%- if page_lang == "en" and work.title_en -%}{%- assign work_title = work.title_en -%}{%- endif -%}
       {%- assign work_url = work.url -%}
+      {%- assign work_event = work.event -%}
+      {%- assign work_alt = work.header_image_alt -%}
       {%- assign work_lang_note = nil -%}
       {%- if page_lang == "en" -%}
         {%- assign twin = nil -%}
@@ -44,6 +46,8 @@ layout: default
           {%- assign work_url = twin.url -%}
           {%- assign work_title = twin.title -%}
           {%- if twin.excerpt -%}{%- assign excerpt = twin.excerpt -%}{%- endif -%}
+          {%- if twin.event -%}{%- assign work_event = twin.event -%}{%- endif -%}
+          {%- if twin.header_image_alt -%}{%- assign work_alt = twin.header_image_alt -%}{%- endif -%}
         {%- else -%}
           {%- assign work_lang_note = t.in_french -%}
         {%- endif -%}
@@ -52,13 +56,13 @@ layout: default
         <a href="{{ work_url | relative_url }}" class="post-card__link">
           {%- if work.header_image -%}
           <div class="post-card__image">
-            <img src="{{ work.header_image | relative_url }}?v={{ site.time | date: '%s' }}" alt="{{ work.header_image_alt | default: work_title }}" loading="lazy">
+            <img src="{{ work.header_image | relative_url }}?v={{ site.time | date: '%s' }}" alt="{{ work_alt | default: work_title }}" loading="lazy">
           </div>
           {%- endif -%}
           <div class="post-card__content">
             <h3 class="post-card__title">{{ work_title | escape }}</h3>
             <time class="post-card__date" datetime="{{ work.date | date_to_xmlschema }}">
-              {{ work.date | date: date_format }}{% if t[kind_key] %} · {{ t[kind_key] }}{% endif %}{% if work.event %} · {{ work.event }}{% endif %}{% if work_lang_note %} · {{ work_lang_note }}{% endif %}
+              {{ work.date | date: date_format }}{% if t[kind_key] %} · {{ t[kind_key] }}{% endif %}{% if work_event %} · {{ work_event }}{% endif %}{% if work_lang_note %} · {{ work_lang_note }}{% endif %}
             </time>
             {%- if excerpt -%}
             <p class="post-card__excerpt">{{ excerpt | strip_html | truncate: 200 }}</p>

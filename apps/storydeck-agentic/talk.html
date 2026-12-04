@@ -1515,13 +1515,15 @@ void main(){
     const s = String(str || "").toLowerCase();
     const ym = s.match(/(20\d{2})/); if (!ym) return null;
     const year = +ym[1];
+    // Mois FR d'abord, puis EN (deck.en.json) : "Dec 2022", "mid-2024", "early 2025".
     const MONTHS = { janv:0, "févr":1, fevr:1, mars:2, avr:3, mai:4, juin:5,
-                     juil:6, "août":7, aout:7, sept:8, oct:9, nov:10, "déc":11, dec:11 };
+                     juil:6, "août":7, aout:7, sept:8, oct:9, nov:10, "déc":11, dec:11,
+                     jan:0, feb:1, mar:2, apr:3, may:4, jun:5, jul:6, aug:7, sep:8 };
     for (const k in MONTHS) { if (s.includes(k)) return year + (MONTHS[k] + 0.5) / 12; }
-    if (s.includes("mi-") || s.startsWith("mi ")) return year + 0.5;
+    if (s.includes("mi-") || s.startsWith("mi ") || s.includes("mid")) return year + 0.5;
     const q = s.match(/q([1-4])/); if (q) return year + (+q[1] - 0.5) / 4;
-    if (s.includes("fin")) return year + 0.92;
-    if (s.includes("début") || s.includes("debut")) return year + 0.04;
+    if (s.includes("fin") || s.includes("late") || s.includes("end")) return year + 0.92;
+    if (s.includes("début") || s.includes("debut") || s.includes("early")) return year + 0.04;
     return year + 0.5;   // année seule → milieu d'année
   }
 
