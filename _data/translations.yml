@@ -46,6 +46,7 @@ en:
   kind_app: "App"
   kind_longread: "Long read"
   kind_video: "Video"
+  in_french: "In French"
   # Post
   read_more: "Read more"
   min_read: "min read"

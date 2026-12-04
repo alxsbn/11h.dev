@@ -20,8 +20,12 @@ layout: default
     title (French), title_en (English), date, excerpt (French), excerpt_en
     (English), header_image, header_image_alt. `kind` is talk, longread or
     app, `event` is optional.
+    The list iterates the French frames. A frame under /en/work/ with
+    `lang: en` and the same `ref` is the English version: the English list
+    links to it and takes its title and excerpt. Without one, the card falls
+    back to title_en / excerpt_en, links to the French frame and says so.
   {%- endcomment -%}
-  {%- assign works = site.pages | where: "work", true | sort: "date" | reverse -%}
+  {%- assign works = site.pages | where: "work", true | where_exp: "w", "w.lang != 'en'" | sort: "date" | reverse -%}
   {%- if works.size > 0 -%}
   <div class="posts-container">
     <div class="posts-grid">
@@ -31,8 +35,21 @@ layout: default
       {%- if page_lang == "en" and work.excerpt_en -%}{%- assign excerpt = work.excerpt_en -%}{%- endif -%}
       {%- assign work_title = work.title -%}
       {%- if page_lang == "en" and work.title_en -%}{%- assign work_title = work.title_en -%}{%- endif -%}
+      {%- assign work_url = work.url -%}
+      {%- assign work_lang_note = nil -%}
+      {%- if page_lang == "en" -%}
+        {%- assign twin = nil -%}
+        {%- if work.ref -%}{%- assign twin = site.pages | where: "ref", work.ref | where: "lang", "en" | first -%}{%- endif -%}
+        {%- if twin -%}
+          {%- assign work_url = twin.url -%}
+          {%- assign work_title = twin.title -%}
+          {%- if twin.excerpt -%}{%- assign excerpt = twin.excerpt -%}{%- endif -%}
+        {%- else -%}
+          {%- assign work_lang_note = t.in_french -%}
+        {%- endif -%}
+      {%- endif -%}
       <article class="post-card">
-        <a href="{{ work.url | relative_url }}" class="post-card__link">
+        <a href="{{ work_url | relative_url }}" class="post-card__link">
           {%- if work.header_image -%}
           <div class="post-card__image">
             <img src="{{ work.header_image | relative_url }}?v={{ site.time | date: '%s' }}" alt="{{ work.header_image_alt | default: work_title }}" loading="lazy">
@@ -41,7 +58,7 @@ layout: default
           <div class="post-card__content">
             <h3 class="post-card__title">{{ work_title | escape }}</h3>
             <time class="post-card__date" datetime="{{ work.date | date_to_xmlschema }}">
-              {{ work.date | date: date_format }}{% if t[kind_key] %} · {{ t[kind_key] }}{% endif %}{% if work.event %} · {{ work.event }}{% endif %}
+              {{ work.date | date: date_format }}{% if t[kind_key] %} · {{ t[kind_key] }}{% endif %}{% if work.event %} · {{ work.event }}{% endif %}{% if work_lang_note %} · {{ work_lang_note }}{% endif %}
             </time>
             {%- if excerpt -%}
             <p class="post-card__excerpt">{{ excerpt | strip_html | truncate: 200 }}</p>

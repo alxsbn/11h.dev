@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<title>MySQL to S3 with AWS DMS: What Actually Works in Production</title>
+<meta content="MySQL to S3 with AWS DMS: seven production lessons, from partitioning to binlogs, to ingest hundreds of TB with almost no maintenance." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="/apps/longread/longread.css" rel="stylesheet"/>
+<script src="/assets/app-theme.js"></script>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  .pipe { display: flex; flex-direction: column; gap: 0; }
+  .pnode {
+    display: flex; justify-content: space-between; align-items: baseline; gap: 12px;
+    border: 2px solid var(--line); border-radius: 8px; padding: 12px 18px; background: var(--bg);
+    transition: border-color .4s, background-color .4s, color .4s, opacity .4s;
+  }
+  .pnode b { font-size: 20px; font-weight: 400; }
+  .pnode small { font: 13px var(--mono); color: var(--muted); text-align: right; }
+  .pnode.hl { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+  .pnode.hl small { color: color-mix(in srgb, var(--bg) 72%, var(--ink)); }
+  .pnode.off { opacity: .35; }
+  .parr { text-align: center; color: var(--muted); font-size: 18px; line-height: 1.6; }
+  .lesson { display: flex; align-items: baseline; gap: 14px; min-height: 64px; margin-bottom: 18px; }
+  .lesson .n { font-size: 56px; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .lesson .t { font-size: 22px; line-height: 1.2; }
+  .lesson .of { font: 14px var(--mono); color: var(--muted); }
+
+  table.meta td, table.meta th { font-family: var(--mono); font-size: 14px; }
+  table.meta tr.same td:nth-child(3) { color: var(--accent); }
+
+  .sizing { background: var(--paper); border-radius: 10px; padding: 28px 30px; }
+  .sizing svg { width: 100%; height: auto; display: block; }
+  @media (max-width: 900px) {
+    .pnode { padding: 6px 12px; }
+    .pnode b { font-size: 17px; }
+    .pnode small { display: none; }
+    .parr { font-size: 12px; line-height: 1.2; }
+    .lesson { min-height: 0; margin-bottom: 10px; }
+    .lesson .n { font-size: 38px; }
+    .lesson .t { font-size: 18px; }
+  }
+</style>
+</head>
+<body>
+<header aria-hidden="true" id="bar"><span class="t">MySQL to S3 with AWS DMS: What Actually Works in Production</span>
+<span class="c" id="barChapter"></span>
+<span class="p" id="barProgress"></span></header>
+<section class="hero" data-chapter="" id="hero">
+<img alt="Server racks in the half-light, cables and green status lights" data-zoom="hero" src="assets/serveurs.jpg"/>
+<div class="veil"></div>
+<div class="inner">
+<div class="kicker">Field notes · Long read</div>
+<h1 style="font-size:clamp(38px, 5vw, 74px)">MySQL to S3 with AWS DMS: What Actually Works in Production</h1>
+<p class="lede">Seven lessons learned the hard way to ingest hundreds of TB with almost zero maintenance. It took two years to get there.</p>
+<p class="by">By Alexis Blandin <span>· 5 min read</span></p>
+</div>
+<div class="scroll-cue">Scroll down</div>
+</section>
+<div class="gap s"></div>
+<div class="prose" data-chapter="The pipeline">
+<p class="first reveal">I don't like sharing field notes about specific software: those articles age badly. But on AWS DMS to S3, we suffered enough at <a href="https://www.jolimoi.com" rel="noopener" target="_blank">Jolimoi</a> that keeping it to ourselves would be criminal.</p>
+<p class="note reveal">Disclaimer: what follows only holds in our context. The pipeline is described below.</p>
+</div>
+<section class="scrolly" data-chapter="The pipeline" data-graphic="pipe">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="lesson" id="lesson"><span class="n" id="lN"></span><span class="t" id="lT">The pipeline</span></div>
+<div class="pipe">
+<div class="pnode" data-k="src"><b>Aurora MySQL</b><small>AWS RDS · binlogs</small></div>
+<div class="parr">↓</div>
+<div class="pnode" data-k="dms"><b>AWS DMS</b><small>full load, then CDC</small></div>
+<div class="parr">↓</div>
+<div class="pnode" data-k="s3"><b>S3</b><small>Parquet · YYYYMMDD</small></div>
+<div class="parr">↓</div>
+<div class="pnode" data-k="al"><b>Autoloader</b><small>micro-batch · 30 min</small></div>
+<div class="parr">↓</div>
+<div class="pnode" data-k="delta"><b>Delta Lake</b><small>Auto Optimize · Z-Ordering</small></div>
+<div class="parr">↓</div>
+<div class="pnode" data-k="dbt"><b>dbt</b><small>modeling</small></div>
+</div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="c-src"><div class="box">The source: an <strong>Aurora MySQL</strong> database on AWS RDS.</div></div>
+<div class="step" data-step="c-dms"><div class="box"><strong>AWS DMS</strong> reads the database changes and pushes them to S3.</div></div>
+<div class="step" data-step="c-s3"><div class="box">On <strong>S3</strong>, Parquet files. For us it is only an ingestion buffer: we never query it directly.</div></div>
+<div class="step" data-step="c-al"><div class="box"><strong>Databricks Autoloader</strong> ingests those files in micro-batches every 30 minutes…</div></div>
+<div class="step" data-step="c-delta"><div class="box">…into <strong>Delta Lake</strong>, which <strong>dbt</strong> then models. Everything that follows happens along this pipeline.</div></div>
+</div>
+</section>
+<!-- ============ SEPT LEÇONS ============ -->
+<section class="chapter" data-chapter="Seven lessons" style="--focus: 50% 50%;">
+<img alt="A bundle of blue network cables plugged into a switch" data-zoom="chapter" src="assets/c1-cables.jpg"/>
+<div class="veil"></div>
+<div class="label">
+<div class="num reveal">Seven lessons</div>
+<h2 class="reveal d1">What works<br/>in production</h2>
+<p class="sub reveal d2">From the source to the files, each lesson has its place in the pipeline.</p>
+</div>
+</section>
+<section class="scrolly" data-chapter="Seven lessons" data-graphic="pipe">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="lesson"><span class="n lN"></span><span class="t lT"></span></div>
+<div class="pipe">
+<div class="pnode" data-k="src"><b>Aurora MySQL</b><small>AWS RDS · binlogs</small></div>
+<div class="parr">↓</div>
+<div class="pnode" data-k="dms"><b>AWS DMS</b><small>full load, then CDC</small></div>
+<div class="parr">↓</div>
+<div class="pnode" data-k="s3"><b>S3</b><small>Parquet · YYYYMMDD</small></div>
+<div class="parr">↓</div>
+<div class="pnode" data-k="al"><b>Autoloader</b><small>micro-batch · 30 min</small></div>
+<div class="parr">↓</div>
+<div class="pnode" data-k="delta"><b>Delta Lake</b><small>Auto Optimize · Z-Ordering</small></div>
+<div class="parr">↓</div>
+<div class="pnode" data-k="dbt"><b>dbt</b><small>modeling</small></div>
+</div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="1"><div class="box"><strong>Partitioning: keep it simple.</strong> Hive style, one <code>YYYYMMDD</code> partition, period. No needless complexity. It works for us because we do no query pruning directly on S3: Autoloader ingests everything into Delta Lake. The real payoff: backfills and migrations become trivial. Adapt to your volume and access patterns, but start simple.</div></div>
+<div class="step" data-step="2"><div class="box"><strong>Split DMS tasks strategically.</strong> Not one task per source: a split by table type, based on volume, churn rate and criticality. You get independent full reloads and fine-grained tuning. Careful: we only do this for isolated tables. If table A references table B and they live in two tasks, you risk temporal inconsistencies. Schema drift, for its part, gets handled on the Autoloader side, through automatic schema inference.</div></div>
+<div class="step" data-step="3"><div class="box"><strong>Premigration assessments: skip them.</strong> When the target is S3, I think they are a waste of time. DMS pushes unstructured Parquet: there is no relational schema to validate. We only run basic checks, row counts and a few checksums. Pushing to S3 costs so little that you can iterate fast, without drowning in validations that make no sense here.</div></div>
+<div class="step" data-step="4"><div class="box"><strong>DMS Serverless: we backed out.</strong> Tested several times, over periods of three to six months: more expensive, slower, unpredictable scaling. We backed out every time. AWS keeps improving the product, but today, on pricing, classic instances remain more predictable and cheaper.</div></div>
+<div class="step" data-step="5"><div class="box"><strong>Transaction metadata is non-negotiable.</strong> Add a transaction identifier (<code>AR_H_CHANGE_SEQ</code> for MySQL), the <code>Op</code> (INSERT, UPDATE, DELETE) and the <code>TIMESTAMP</code>. DMS can truncate precision to the millisecond. Without these columns, there is no reliable way to order concurrent operations. It looks like a detail, until the day it breaks your consistency guarantees.</div></div>
+<div class="step" data-step="6"><div class="box"><strong>Binlog retention and sizing.</strong> On the source side, raise binlog retention: seven days minimum for us. We lost events once, because a binlog expired too soon, and we have not skimped since. On the DMS side, run a big instance for the full load, do the import, then scale down before switching to ongoing CDC. That saved us thousands of euros. But never undersize the instance storage.</div></div>
+<div class="step" data-step="7"><div class="box"><strong>Small files, the real enemy.</strong> Even in Parquet. We aim for 100 to 200 MB per file and tune DMS commit and flush settings accordingly. Compaction happens automatically on the Databricks side, after ingestion into Delta Lake, with Auto Optimize and Z-Ordering. The cost of loading from S3 is negligible, and you normally load only once.</div></div>
+</div>
+</section>
+<div class="prose" data-chapter="Seven lessons">
+<p class="reveal">Two lessons deserve a drawing. The fifth first: when two operations land in the same millisecond, only the transaction identifier tells which came first.</p>
+</div>
+<figure class="wide reveal" style="max-width:760px">
+<div class="tablewrap">
+<table class="meta">
+<thead><tr><th>AR_H_CHANGE_SEQ</th><th>Op</th><th>TIMESTAMP</th><th>status</th></tr></thead>
+<tbody>
+<tr><td>…0000000000418230</td><td>I</td><td>2025-12-15 09:14:03.217</td><td>created</td></tr>
+<tr class="same"><td>…0000000000418231</td><td>U</td><td>2025-12-15 09:14:03.482</td><td>paid</td></tr>
+<tr class="same"><td>…0000000000418232</td><td>U</td><td>2025-12-15 09:14:03.482</td><td>cancelled</td></tr>
+</tbody>
+</table>
+</div>
+<figcaption>Made-up example. Two updates share the same truncated timestamp: without the sequence, “paid” and “cancelled” come out in random order.</figcaption>
+</figure>
+<div class="prose" data-chapter="Seven lessons">
+<p class="reveal">Then the sixth: the DMS instance does not need the same size for its whole life.</p>
+</div>
+<figure class="wide reveal" style="max-width:760px">
+<div class="sizing">
+<svg aria-label="Diagram: a large instance during the full load, then a small instance for ongoing CDC" role="img" viewbox="0 0 640 220">
+<line stroke-width="1.5" style="stroke:var(--ink)" x1="40" x2="620" y1="180" y2="180"></line>
+<rect height="140" rx="3" style="fill:var(--accent)" width="170" x="50" y="40"></rect>
+<rect height="40" rx="3" style="fill:var(--in)" width="380" x="230" y="140"></rect>
+<text font-family="Spectral, serif" font-size="18" style="fill:var(--on-accent)" text-anchor="middle" x="135" y="112">Full load</text>
+<text font-family="Spectral, serif" font-size="14" font-style="italic" style="fill:var(--on-accent)" text-anchor="middle" x="135" y="134">big instance</text>
+<text font-family="Spectral, serif" font-size="16" style="fill:var(--on-accent)" text-anchor="middle" x="420" y="166">Ongoing CDC, small instance</text>
+<text font-family="Spectral, serif" font-size="14" style="fill:var(--muted)" x="40" y="206">time →</text>
+<text font-family="Spectral, serif" font-size="14" style="fill:var(--muted)" x="40" y="26">instance size</text>
+</svg>
+</div>
+<figcaption>A diagram, not a measurement. The instance storage, for its part, does not shrink.</figcaption>
+</figure>
+<p class="pull reveal" data-chapter="What remains">Not a set-and-forget solution.<span class="accent">Two years to get there.</span></p>
+<div class="prose" data-chapter="What remains">
+<p class="reveal">AWS DMS to S3 takes care. The difference comes down to task granularity, limited to isolated tables, complete transaction metadata, smart sizing, and a real obsession with operational details.</p>
+<p class="reveal">The downstream architecture matters as much as DMS. We never query S3 directly: everything goes through Autoloader into Delta Lake, then through dbt. Parquet on S3 is only an ingestion buffer.</p>
+<p class="reveal">DMS errors are caught and surfaced in Slack by an in-house agent. The only truly nasty bug we hit: an <code>ALTER TYPE</code> on a MySQL ENUM, which scrambled the values. Caught fast, fixed, then a fresh full load.</p>
+<p class="reveal">Today we ingest hundreds of TB with almost zero maintenance. It took two years to get there. Adapt to your context, don't copy blindly.</p>
+</div>
+<footer class="end" data-chapter="What remains">
+<div class="prose">
+<p>First published December 15, 2025.</p>
+<p>Photos on Unsplash: <a href="https://unsplash.com/@tvick" rel="noopener" target="_blank">Taylor Vick</a> (opening), <a href="https://unsplash.com/@scottrodgerson" rel="noopener" target="_blank">Scott Rodgerson</a>.</p>
+<p style="margin-top:1.6em"><a href="/en/work/" target="_top">← All work</a></p>
+</div>
+</footer>
+<script src="/apps/longread/longread.js"></script>
+<script>
+(() => {
+  const { $, $$ } = Longread;
+  const LESSONS = {
+    1: ['Partitioning: keep it simple', ['s3']],
+    2: ['Splitting DMS tasks', ['dms', 'al']],
+    3: ['Premigration: skip it', ['dms', 's3']],
+    4: ['DMS Serverless: backing out', ['dms']],
+    5: ['Transaction metadata', ['dms']],
+    6: ['Binlogs and sizing', ['src', 'dms']],
+    7: ['Small files', ['s3', 'delta']],
+  };
+  const CIRCUIT = { 'c-src': ['src'], 'c-dms': ['dms'], 'c-s3': ['s3'], 'c-al': ['al'], 'c-delta': ['delta', 'dbt'] };
+
+  Longread.init({
+    pipe(step, sc) {
+      let keys, n = '', t = '';
+      if (CIRCUIT[step]) { keys = CIRCUIT[step]; t = 'The pipeline'; }
+      else { [t, keys] = LESSONS[step]; n = step; }
+      $$('.pnode', sc).forEach(p => {
+        p.classList.toggle('hl', keys.includes(p.dataset.k));
+        p.classList.toggle('off', !keys.includes(p.dataset.k));
+      });
+      const nEl = $('.lN', sc) || $('#lN', sc), tEl = $('.lT', sc) || $('#lT', sc);
+      nEl.textContent = n; tEl.innerHTML = n ? `${t} <span class="of">/7</span>` : t;
+    },
+  });
+})();
+</script>
+</body>
+</html>

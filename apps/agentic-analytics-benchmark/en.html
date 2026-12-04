@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
+<title>Agentic Analytics Benchmark: What Does a Good Answer Cost?</title>
+<meta content="Haiku, Sonnet, Opus and Fable, at every effort level, facing a simple analytics question and then a vague one. Who finds the right answer, in how many queries and at what price." name="description"/>
+<link href="https://fonts.googleapis.com" rel="preconnect"/>
+<link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&amp;family=Spectral:ital,wght@0,400;0,600;1,400&amp;display=swap" rel="stylesheet"/>
+<link href="/apps/longread/longread.css" rel="stylesheet"/>
+<script src="/assets/app-theme.js"></script>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  /* Ouverture : une rangée de questions, une seule porte une fausse piste. */
+  .hero { background: var(--paper); }
+  .rack { position: absolute; inset: 9vh 0 auto 0; display: flex; justify-content: center; pointer-events: none; }
+  .rack .row { display: flex; gap: 14px; }
+  .rack .q {
+    width: 46px; height: 46px; border-radius: 8px; display: grid; place-items: center;
+    font: 600 22px var(--mono); color: var(--muted); background: var(--bg); border: 2px solid var(--line);
+  }
+  .rack .q.bad { color: var(--on-accent); background: var(--accent); border-color: var(--accent); }
+  @media (prefers-reduced-motion: no-preference) {
+    .rack .q.bad { animation: pulse 2.6s ease-in-out infinite; }
+    @keyframes pulse { 50% { box-shadow: 0 0 0 9px rgba(169,71,47,.12); } }
+  }
+
+  /* Grille modèle × effort */
+  .gtitle { font: 600 13px var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent); }
+  .gq { font-size: 16px; font-style: italic; color: var(--muted); line-height: 1.45; margin: 8px 0 18px; min-height: 2.9em; }
+  .grid { display: grid; grid-template-columns: 74px repeat(6, minmax(0, 1fr)); gap: 6px; }
+  .grid .h { font: 12px var(--mono); color: var(--muted); text-align: center; align-self: end; padding-bottom: 2px; }
+  .grid .h.u { color: var(--ink); font-weight: 600; }
+  .grid .m { font-size: 17px; font-weight: 600; align-self: center; line-height: 1.1; }
+  .grid .m small { display: block; font: 11px var(--mono); color: var(--muted); font-weight: 400; }
+  .c {
+    border-radius: 6px; padding: 8px 4px 7px; text-align: center; line-height: 1.25; background: var(--bg);
+    transition: opacity .4s, background-color .4s, box-shadow .4s, transform .4s;
+  }
+  .c .s { display: block; font: 600 18px var(--mono); }
+  .c .t, .c .r { display: block; font-size: 12px; color: var(--muted); }
+  .c .p { display: block; font: 600 13px var(--mono); }
+    :root { --ok-bg: #DCE9D6; --ok-ink: #2F6B2A; --v4-bg: #E9EEDD; --v4-ink: #5C7A2E; --v3-bg: #F5E7CC; --v3-ink: #9A6512; --ko-bg: #F4D9D2; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --ok-bg: #233629; --ok-ink: #8FC489; --v4-bg: #2C3423; --v4-ink: #B6C77F; --v3-bg: #3B3121; --v3-ink: #E0B160; --ko-bg: #44271F; } }
+  :root[data-theme="dark"] { --ok-bg: #233629; --ok-ink: #8FC489; --v4-bg: #2C3423; --v4-ink: #B6C77F; --v3-bg: #3B3121; --v3-ink: #E0B160; --ko-bg: #44271F; }
+  .c.v5 { background: var(--ok-bg); } .c.v5 .s { color: var(--ok-ink); }
+  .c.v4 { background: var(--v4-bg); } .c.v4 .s { color: var(--v4-ink); }
+  .c.v3 { background: var(--v3-bg); } .c.v3 .s { color: var(--v3-ink); }
+  .c.v1 { background: var(--ko-bg); } .c.v1 .s { color: var(--accent); }
+  .c.ok { background: var(--ok-bg); } .c.ok .s { color: var(--ok-ink); }
+  .c.ko { background: var(--ko-bg); } .c.ko .s { color: var(--accent); }
+  .c.u { box-shadow: inset 0 0 0 2px var(--line); }
+  .c.na { background: transparent; }
+  .grid.focus .c:not(.hl) { opacity: .22; }
+  .grid.focus .c.hl { box-shadow: 0 0 0 2px var(--ink); }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-top: 16px; font-size: 13px; color: var(--muted); }
+  .legend i { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .step .box p + p { margin-top: .8em; }
+  .step .box h3 { font: 600 14px var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); margin: 0 0 .6em; }
+  .step .box q { font-style: italic; }
+  @media (max-width: 900px) {
+    .rack .q { width: 32px; height: 32px; font-size: 16px; }
+    .rack .row { gap: 8px; }
+    .grid { grid-template-columns: 50px repeat(6, minmax(0, 1fr)); gap: 3px; }
+    .grid .m { font-size: 12px; }
+    .grid .m small { display: none; }
+    .grid .h { font-size: 9px; }
+    .c { padding: 5px 1px; }
+    .c .s { font-size: 13px; }
+    .c .t, .c .r { display: none; }
+    .c .p { font-size: 9px; white-space: nowrap; letter-spacing: -.03em; }
+    .gq { font-size: 13px; margin: 4px 0 10px; }
+    .legend { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<header aria-hidden="true" id="bar"><span class="t">Agentic Analytics Benchmark: What Does a Good Answer Cost?</span>
+<span class="c" id="barChapter"></span>
+<span class="p" id="barProgress"></span></header>
+<section class="hero" data-chapter="" id="hero">
+<div aria-hidden="true" class="rack"><div class="row">
+<span class="q">?</span><span class="q">?</span><span class="q">?</span><span class="q bad">?</span><span class="q">?</span><span class="q">?</span><span class="q">?</span>
+</div></div>
+<div class="veil" style="background:linear-gradient(0deg, rgba(var(--paper-rgb),1) 0%, rgba(var(--paper-rgb),.95) 40%, rgba(var(--paper-rgb),0) 70%)"></div>
+<div class="inner">
+<div class="kicker">Long read · Benchmark</div>
+<h1 style="font-size:clamp(40px, 5.6vw, 84px)">Agentic Analytics Benchmark: What Does a Good Answer Cost?</h1>
+<p class="lede">We asked ourselves a question that looks simple. Which Claude model does it take to answer an analytics question correctly, and at what price? To find out, we put two questions to Haiku, Sonnet, Opus and Fable, at every effort level, on our lakehouse.</p>
+<p class="by">By Alexis Blandin <span>· November 13, 2026 · 7 min read</span></p>
+</div>
+<div class="scroll-cue">Scroll down</div>
+</section>
+<div class="gap s"></div>
+<div class="prose" data-chapter="Forty-four runs">
+<p class="first reveal">I asked an analytics question to twenty Claude configurations, and nineteen returned an answer right down to the figure. The next day, I asked a vaguer one to twenty-four configurations, and only eight carried the reasoning all the way through.</p>
+<p class="reveal">Between the two days, the models did not change; the question did. It looked just as ordinary as the first one, and that is what interests me in this benchmark, far more than the model ranking.</p>
+</div>
+<div class="prose" data-chapter="The protocol">
+<p class="reveal">The protocol stayed the same from one day to the next. Every run uses the same harness, plugged into the MCP of our Databricks lakehouse and into its Metric Views, the semantic layer where our metrics live. I crossed each model (Haiku 5.5, Sonnet 5.5, Opus 5.5 and Fable 5.1) with each effort level, from low to max. The cost of each run is computed at the public Claude API price.</p>
+<p class="reveal">On the second day, I added one ultracode run per model, an orchestration where four explorers each follow an angle before a verifier checks and a synthesis concludes. Grading is then done against a reference analysis by a Data Analyst, recomputed and verified for the test.</p>
+</div>
+<section class="scrolly" data-chapter="The results" data-graphic="grid">
+<div class="sticky"><div class="graphic"><div class="panel">
+<div class="gtitle" id="gtitle">Simple question</div>
+<p class="gq" id="gq"></p>
+<div class="grid" id="grid"></div>
+<div class="legend" id="legend"></div>
+</div></div></div>
+<div class="steps">
+<div class="step" data-step="s1"><div class="box">
+<h3>Day 1, the simple question</h3>
+<p><q>Is September 2026 churn abnormal compared with the previous twelve months, in number of departures and in lost customer revenue?</q> The question takes a few queries, a little thinking and some generated SQL.</p>
+<p>All twenty runs return the right verdict, and only Haiku at low effort gets a figure wrong, by 10%.</p>
+</div></div>
+<div class="step" data-step="s2"><div class="box">
+<p>With a well-designed lakehouse and harness, there is almost nothing to search for. Each run makes do with two or three SQL queries, about 2.4 on average for Sonnet and Opus and 3.3 for Fable and Haiku.</p>
+<p>Fable calls more tools and checks more, as it does in code generation. Opus does the cleanest job, with two queries and the right filter every time.</p>
+</div></div>
+<div class="step" data-step="s3"><div class="box">
+<p>Raising the effort does not steadily lengthen time or cost. On Haiku, more effort even pushed it out of the semantic layer to recompute everything by hand.</p>
+<p>A small model with more effort can match a big model with less effort, for far less. Haiku at max costs $0.07 and Sonnet at medium $0.42, six times as much. The bill comes mostly from the context the agent reads, about 100,000 tokens, and very little from its answer, about 3,000.</p>
+</div></div>
+<div class="step" data-step="c1"><div class="box">
+<h3>Day 2, the vague question</h3>
+<p>The second question looks like the ones we get every day: no period, no definition, and a cause already found. <q>Is our product mix shift hurting us, because the new range would be selling badly?</q></p>
+<p>Yet the cause is wrong twice over. The new range is the best seller, and the mix shift predates what we are trying to explain.</p>
+</div></div>
+<div class="step" data-step="c2"><div class="box">
+<p>To score 5/5, a run must confirm the shift, date it, take apart the “selling badly”, find the real driver of sales and flag an honest limitation.</p>
+<p>All twenty-four runs reject the false lead, but only eight find the whole explanation.</p>
+</div></div>
+<div class="step" data-step="c3"><div class="box">
+<p>This time, effort matters. The average score goes from 2.5/5 at medium to 4.25/5 at high, and no run under ten queries scores 5/5, whereas the day before two or three were enough.</p>
+</div></div>
+<div class="step" data-step="c4"><div class="box">
+<p>At low, even Opus trips over its own feet. It concludes after only two queries, before looking far enough, and stops at 3/5.</p>
+</div></div>
+<div class="step" data-step="c5"><div class="box">
+<p>Haiku never goes above 4/5. At low effort it gives the right verdict for the wrong reasons, and Sonnet at medium falls into the same trap.</p>
+<p>That is more dangerous than a visible error, because nothing in the answer signals that the reasoning gave out along the way.</p>
+</div></div>
+<div class="step" data-step="c6"><div class="box">
+<p>Ultracode started with help, since its four angles cover almost the entire grading grid. Yet it does no better than a single run, and on Opus it even does worse for eight times the price.</p>
+<p>On Fable, ultracode scores 5/5 with 86 queries in 16 min 29. Fable at max, alone, takes the same time for 24 queries. Parallelism gets through 3.6 times more work in the same time, but at 6.5 times the price.</p>
+</div></div>
+<div class="step" data-step="c7"><div class="box">
+<p>The cheapest 5/5 remains Opus at high, at $0.81.</p>
+<p>On a question that needs perspective, such as going far back into a history, the big model goes faster and further for the same price. On average, Opus wraps up in 6 min 09 for $1.16, while Sonnet takes 7 min 03 for $1.30.</p>
+</div></div>
+</div>
+</section>
+<p class="pull reveal" data-chapter="Which model for which question">The question looked easy,<span class="accent">and its vagueness is what made it complex.</span></p>
+<div class="prose" data-chapter="Which model for which question">
+<p class="reveal">On the first day, my advice fit in one line. Orchestrate with Opus and execute with Haiku or Sonnet, because any of these models will do the job on a state-of-the-art data platform. The second day does not contradict it; it sharpens it.</p>
+<p class="reveal">The real point is to assess how complex a question is before choosing the model that executes it. A well-framed question, framed for instance by a semantic layer, gets by with Haiku or Sonnet. When in doubt, Opus at high does the job. The gap is counted in cents, while a right answer for the wrong reasons costs far more.</p>
+<p class="reveal">As for ultracode, it is worth its price on questions where exploring many leads at once truly changes the answer.</p>
+<p class="reveal">A vague question hides its difficulty behind harmless wording, which is why sorting the question is already an act of analysis. If Opus orchestrates, the most expensive model on the grid does that sorting and hands execution to the others, and that may be the best use one can make of it.</p>
+</div>
+<footer class="end" data-chapter="Which model for which question">
+<div class="prose">
+<p>Published November 13, 2026. A first version, in two posts, appeared on LinkedIn. An upcoming benchmark will cover very long, very complex analyses.</p>
+<p>Cost at the public Claude API price, per run or per whole ultracode. The questions are simplified for reading.</p>
+<p style="margin-top:1.6em"><a href="/en/work/" target="_top">← All work</a></p>
+</div>
+</footer>
+<script src="/apps/longread/longread.js"></script>
+<script>
+(() => {
+  const { $, $$ } = Longread;
+  const MODELS = [['Haiku', '5.5'], ['Sonnet', '5.5'], ['Opus', '5.5'], ['Fable', '5.1']];
+  const EFF = ['low', 'medium', 'high', 'xhigh', 'max'];
+  // Question simple : [juste ?, secondes, coût $]
+  const S = [
+    [[0, 46, .06], [1, 54, .06], [1, 59, .07], [1, 60, .09], [1, 58, .07]],
+    [[1, 46, .46], [1, 58, .42], [1, 40, .34], [1, 55, .37], [1, 44, .47]],
+    [[1, 81, .69], [1, 99, .85], [1, 87, .79], [1, 83, .64], [1, 77, .65]],
+    [[1, 83, 1.42], [1, 98, 1.97], [1, 100, 1.58], [1, 132, 1.68], [1, 121, 1.81]],
+  ];
+  // Question complexe : [note /5, durée, coût $, requêtes SQL], la 6e colonne est ultracode.
+  const C = [
+    [[1, '60 s', .09, 6], [1, '64 s', .08, 5], [3, '2 min 15', .09, 7], [4, '4 min 12', .13, 9], [4, '13 min 19', .73, 18], [3, '5 min 03', .63, 37]],
+    [[4, '80 s', .50, 7], [1, '58 s', .44, 5], [4, '2 min 20', .60, 12], [4, '7 min 40', 1.53, 18], [5, '22 min 58', 3.43, 39], [4, '2 min 49', 2.65, 29]],
+    [[3, '53 s', .63, 2], [4, '96 s', .52, 5], [5, '3 min 38', .81, 10], [5, '6 min 20', 1.21, 17], [5, '18 min 18', 2.63, 21], [4, '9 min 05', 6.73, 38]],
+    [[4, '2 min 58', 2.31, 10], [4, '3 min 47', 1.52, 14], [5, '5 min 52', 2.05, 18], [5, '13 min 11', 3.49, 23], [5, '16 min 09', 3.30, 24], [5, '16 min 29', 21.4, 86]],
+  ];
+  const usd = v => '$' + v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const Q = {
+    s: '“Is September 2026 churn abnormal compared with the previous twelve months, in number of departures and in lost customer revenue?”',
+    c: '“Is our product mix shift hurting us, because the new range would be selling badly?”',
+  };
+  const LEG = {
+    s: '<span><i style="background:var(--ok-bg)"></i>right verdict, figures within 0.1%</span><span><i style="background:var(--ko-bg)"></i>right verdict, one figure off by 10%</span>',
+    c: '<span><i style="background:var(--ok-bg)"></i>5/5</span><span><i style="background:var(--v4-bg)"></i>one point missed</span><span><i style="background:var(--v3-bg)"></i>two points missed</span><span><i style="background:var(--ko-bg)"></i>right verdict, reasoning missed</span>',
+  };
+  // Cellules mises en avant à chaque étape : [ligne, colonne]
+  const all = (f) => { const o = []; for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) if (f(r, c)) o.push([r, c]); return o; };
+  const STEPS = {
+    s1: { q: 's', hl: [[0, 0]] },
+    s2: { q: 's', hl: all((r, c) => r === 2 && c < 5) },
+    s3: { q: 's', hl: [[0, 4], [1, 1]] },
+    c1: { q: 'c', hl: null },
+    c2: { q: 'c', hl: all((r, c) => C[r][c][0] === 5) },
+    c3: { q: 'c', hl: all((r, c) => c === 1 || c === 2) },
+    c4: { q: 'c', hl: [[2, 0]] },
+    c5: { q: 'c', hl: all((r, c) => r === 0 || C[r][c][0] === 1) },
+    c6: { q: 'c', hl: all((r, c) => c === 5 || (r === 3 && c === 4) || (r === 2 && c === 2)) },
+    c7: { q: 'c', hl: [[2, 2]] },
+  };
+
+  let mode = null;
+  function build(q) {
+    const g = $('#grid'); mode = q;
+    let h = '<span></span>' + EFF.map(e => `<span class="h">${e}</span>`).join('') + `<span class="h u">${q === 'c' ? 'ultracode' : ''}</span>`;
+    MODELS.forEach(([m, v], r) => {
+      h += `<span class="m">${m}<small>${v}</small></span>`;
+      for (let c = 0; c < 6; c++) {
+        if (q === 's') {
+          if (c === 5) { h += '<span class="c na"></span>'; continue; }
+          const [ok, s, p] = S[r][c];
+          h += `<span class="c ${ok ? 'ok' : 'ko'}" data-r="${r}" data-c="${c}"><span class="s">${ok ? '✓' : '✗'}</span><span class="t">${s} s</span><span class="p">${usd(p)}</span></span>`;
+        } else {
+          const [n, t, p, k] = C[r][c];
+          h += `<span class="c v${n}${c === 5 ? ' u' : ''}" data-r="${r}" data-c="${c}"><span class="s">${n}/5</span><span class="t">${t}</span><span class="p">${usd(p)}</span><span class="r">${k} req.</span></span>`;
+        }
+      }
+    });
+    g.innerHTML = h;
+    $('#gtitle').textContent = q === 's' ? 'Day 1 · simple question' : 'Day 2 · vague question';
+    $('#gq').textContent = Q[q];
+    $('#legend').innerHTML = LEG[q];
+  }
+
+  Longread.init({
+    grid(step) {
+      const s = STEPS[step];
+      if (mode !== s.q) build(s.q);
+      const g = $('#grid');
+      g.classList.toggle('focus', !!s.hl);
+      $$('.c[data-r]', g).forEach(el => {
+        const hit = s.hl && s.hl.some(([r, c]) => r === +el.dataset.r && c === +el.dataset.c);
+        el.classList.toggle('hl', !!hit);
+      });
+    },
+  });
+})();
+</script>
+</body>
+</html>
