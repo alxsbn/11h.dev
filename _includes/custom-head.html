@@ -18,6 +18,10 @@
 <link rel="alternate" hreflang="{{ lang_post.lang }}" href="{{ lang_post.url | absolute_url }}" />
     {%- endif -%}
   {%- endfor -%}
+  {%- assign twin_pages = site.pages | where: "ref", page.ref -%}
+  {%- for twin in twin_pages -%}
+<link rel="alternate" hreflang="{{ twin.lang | default: site.default_lang }}" href="{{ twin.url | absolute_url }}" />
+  {%- endfor -%}
 {%- elsif page.permalink -%}
   {%- if page_lang == "fr" -%}
     {%- assign alt_url = page.url | replace: '/fr/', '/en/' -%}

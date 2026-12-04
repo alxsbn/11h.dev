@@ -70,6 +70,16 @@ Talks, long reads and apps live in two parts:
 - **The frame**, `work/<slug>.html` or `talk/<slug>.html`: front matter only, `layout: work`, `app: /apps/<slug>/`, `work: true` and the card fields (title, title_en, date, excerpt, excerpt_en, kind, header_image). The layout shows the site header (menu, language, RSS, theme toggle) above the app.
 - **The app**, `apps/<slug>/index.html`: a standalone page. Long reads build on `apps/longread/longread.css` and `longread.js`.
 
+**Every work exists in French and English**, like posts. The French frame carries a `ref`; the English frame lives at `en/work/<slug>.html` with `lang: en`, the same `ref`, English `title` / `excerpt` / `header_image_alt`, and `app:` pointing at the English app, `apps/<slug>/en.html` (same folder, so relative asset paths keep working). The `/en/work/` list links each card to its English frame through `ref`, and the header language toggle and hreflang tags pair the two frames the same way. A work without an English frame still shows on `/en/work/`, marked « In French ».
+
+To produce `en.html` without forking the layout, translate the text only:
+```bash
+python3 scripts/work-i18n.py extract apps/<slug>/index.html   # numbered segments, as JSON
+# write apps/<slug>/i18n.en.json : {"1": "...", ...} (plus "_replace" pairs for inline scripts)
+python3 scripts/work-i18n.py apply apps/<slug>/index.html apps/<slug>/i18n.en.json apps/<slug>/en.html
+```
+After editing a French app, re-run `apply`: it fails on any segment the JSON does not cover yet. Talks keep one deck per language (`deck.json`, `deck.en.json`) and build `talk.html` / `talk.en.html`.
+
 Every app loads `<script src="/assets/app-theme.js"></script>` in its `<head>` and must work in both themes. The header toggle writes `localStorage.theme`; the script mirrors it on `<html data-theme>` and listens to the `storage` event, so the app inside the iframe switches live. Write colors as CSS variables with a dark block (`@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {…} }` plus `:root[data-theme="dark"] {…}`), never as hex values in rules. The longread base provides `--bg`, `--bg-rgb`, `--paper`, `--paper-rgb`, `--card`, `--ink`, `--muted`, `--line`, `--accent`, `--on-accent`, `--c1` to `--c4`. Dark values follow the site: background `#1a1a1a`, coral accent.
 
 `apps/storydeck-agentic/talk.html` is generated: edit `index.html`, `engine.js` or `cellular.js`, then run `bash apps/storydeck-agentic/build.sh` (it inlines `assets/app-theme.js`).

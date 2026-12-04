@@ -1,0 +1,149 @@
+#!/usr/bin/env python3
+"""Translate a work's app (apps/<slug>/index.html) into a second language.
+
+The app stays the single source of layout; only its text changes. The script cuts the
+page into numbered segments (each text block with its inline markup, plus the textual
+attributes: alt, title, aria-label, data-chapter, meta descriptions), and rebuilds the
+translated page from an id -> translation JSON file.
+
+  python3 scripts/work-i18n.py extract apps/<slug>/index.html > segments.json
+  # write apps/<slug>/i18n.en.json : {"1": "...", "2": "...", ...}
+  python3 scripts/work-i18n.py apply apps/<slug>/index.html apps/<slug>/i18n.en.json apps/<slug>/en.html
+
+`apply` also sets <html lang>, points "/fr/travaux/" links to "/en/work/", maps links to
+French posts onto their English twin (same `ref`), and fails when a segment is missing.
+Code blocks (<pre>) and inline scripts are left as is: translate their strings by hand
+with `--replace` pairs in the JSON under the key "_replace": [["fr", "en"], ...], which
+apply to the serialized output.
+"""
+import json
+import re
+import sys
+from pathlib import Path
+
+from bs4 import BeautifulSoup, NavigableString, Comment
+
+INLINE = {"a", "em", "strong", "b", "i", "span", "code", "sup", "sub", "abbr", "small",
+          "mark", "q", "br", "cite", "kbd", "s", "u", "time", "dfn", "var", "wbr", "img"}
+SKIP = {"script", "style", "noscript", "pre", "template"}
+ATTRS = ["alt", "title", "aria-label", "placeholder", "data-chapter", "data-caption",
+         "data-title", "data-label"]
+META = re.compile(r"^(description|og:title|og:description|twitter:title|twitter:description)$")
+LETTER = re.compile(r"[A-Za-zÀ-ÿ]")
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def parse(path):
+    return BeautifulSoup(Path(path).read_text(), "html.parser")
+
+
+def inline_only(tag):
+    return all(d.name in INLINE for d in tag.find_all(True))
+
+
+def blocks(soup):
+    found = []
+    for text in soup.find_all(string=True):
+        if isinstance(text, Comment) or not LETTER.search(text):
+            continue
+        if any(p.name in SKIP for p in text.parents):
+            continue
+        el = text.parent
+        if el is None or el.name in ("[document]", "html", "head", "body"):
+            continue
+        while (el.name in INLINE and el.parent is not None
+               and el.parent.name not in ("[document]", "html", "head", "body")
+               and inline_only(el.parent)):
+            el = el.parent
+        if el not in found:
+            found.append(el)
+    ids = {id(b) for b in found}
+    return [b for b in found if not any(id(p) in ids for p in b.parents)]
+
+
+def segments(soup):
+    """Yields (kind, target, source text) in document order, deduplicated by text."""
+    out = []
+    for b in blocks(soup):
+        out.append(("html", b, b.decode_contents().strip()))
+    for tag in soup.find_all(True):
+        if any(p.name in SKIP for p in tag.parents) or tag.name in SKIP:
+            continue
+        for a in ATTRS:
+            v = tag.get(a)
+            if isinstance(v, str) and LETTER.search(v):
+                out.append((a, tag, v))
+        if tag.name == "meta" and META.match(tag.get("name") or tag.get("property") or ""):
+            out.append(("content", tag, tag.get("content", "")))
+    keys, table = {}, []
+    for kind, tag, src in out:
+        if src not in keys:
+            keys[src] = str(len(keys) + 1)
+            table.append((keys[src], src))
+    return out, keys, table
+
+
+def post_links(lang):
+    """Maps French post URLs to their twin in `lang`, through the `ref` field."""
+    by_ref = {}
+    for f in (ROOT / "_posts").rglob("*.md"):
+        head = f.read_text(errors="ignore").split("---")[1] if f.read_text(errors="ignore").startswith("---") else ""
+        ref = re.search(r"^ref:\s*['\"]?([^'\"\n]+)", head, re.M)
+        if not ref:
+            continue
+        m = re.match(r"(\d{4})-(\d{2})-(\d{2})-(.+)\.md$", f.name)
+        if not m:
+            continue
+        y, mo, d, slug = m.groups()
+        l = f.parent.name
+        by_ref.setdefault(ref.group(1).strip(), {})[l] = f"/{l}/{y}/{mo}/{d}/{slug}/"
+    return {v["fr"]: v[lang] for v in by_ref.values() if "fr" in v and lang in v}
+
+
+def extract(src):
+    soup = parse(src)
+    _, _, table = segments(soup)
+    json.dump({k: v for k, v in table}, sys.stdout, ensure_ascii=False, indent=1)
+    print()
+
+
+def apply(src, dict_path, dest, lang="en"):
+    soup = parse(src)
+    out, keys, _ = segments(soup)
+    tr = json.loads(Path(dict_path).read_text())
+    missing = sorted({keys[s] for _, _, s in out if not tr.get(keys[s])}, key=int)
+    if missing:
+        sys.exit(f"work-i18n: {len(missing)} missing segment(s): {', '.join(missing[:40])}")
+    for kind, tag, s in out:
+        new = tr[keys[s]]
+        if kind == "html":
+            tag.clear()
+            for node in list(BeautifulSoup(new, "html.parser").contents):
+                tag.append(node)
+        else:
+            tag[kind] = new
+    if soup.html is not None:
+        soup.html["lang"] = lang
+    html = str(soup)
+    if lang == "en":
+        html = html.replace('"/fr/travaux/"', '"/en/work/"')
+        for fr, en in post_links(lang).items():
+            html = html.replace(f'"{fr}"', f'"{en}"').replace(f'"https://11h.dev{fr}"', f'"https://11h.dev{en}"')
+    for fr, en in tr.get("_replace", []):
+        if fr not in html:
+            sys.exit(f"work-i18n: _replace source not found: {fr[:80]!r}")
+        html = html.replace(fr, en)
+    if "—" in html:
+        print("work-i18n: warning, em dash in output", file=sys.stderr)
+    Path(dest).write_text(html)
+    print(f"work-i18n: {dest} written ({len(keys)} segments)")
+
+
+if __name__ == "__main__":
+    cmd, *args = sys.argv[1:] or ["-h"]
+    if cmd == "extract" and len(args) == 1:
+        extract(*args)
+    elif cmd == "apply" and len(args) in (3, 4):
+        apply(*args)
+    else:
+        sys.exit(__doc__)
