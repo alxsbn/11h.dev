@@ -4,14 +4,24 @@
 #          deck.json, et les images (data-URI base64).
 # Le dev se fait sur index.html (CDN d3/p5 + fetch deck.json) via http://localhost.
 #
-# Usage : bash build.sh
+# Usage : bash build.sh        → talk.html depuis deck.json (français)
+#         bash build.sh en     → talk.en.html depuis deck.en.json
+# deck.en.json se génère depuis deck.json et i18n.en.json :
+#   python3 ../../scripts/work-i18n.py apply-json deck.json i18n.en.json deck.en.json
 set -euo pipefail
 cd "$(dirname "$0")"
+export DECK_LANG="${1:-fr}"
 
 python3 - <<'PYEOF'
-import re, json, base64, pathlib
+import re, json, base64, os, pathlib
 
 root = pathlib.Path(".")
+lang = os.environ["DECK_LANG"]
+suffix = "" if lang == "fr" else f".{lang}"
+UI = {
+    "fr": {"dots": "Aller à la scène", "hint": "↓ molette, → flèche ou clic pour avancer", "scene": "Scène"},
+    "en": {"dots": "Go to scene", "hint": "↓ scroll, → arrow or click to advance", "scene": "Scene"},
+}[lang]
 html = (root / "index.html").read_text()
 css = re.search(r"<style>(.*?)</style>", html, re.S).group(1)
 brand = re.search(r'(<a id="brand".*?</a>)', html, re.S).group(1)
@@ -35,8 +45,9 @@ engine = re.sub(r'^\s*import \{ Cellular \} from "\./cellular\.js";\s*$', "", en
 engine = engine.replace("export async function mountDeck(rootSel, deckUrl) {",
                         "async function mountDeck(rootSel, deck) {")
 engine = engine.replace("  const deck = await fetch(deckUrl).then((r) => r.json());\n", "")
+engine = engine.replace("`Scène ${i + 1}`", f"`{UI['scene']} ${{i + 1}}`")
 
-deck = json.loads((root / "deck.json").read_text())
+deck = json.loads((root / f"deck{suffix}.json").read_text())
 
 # LOGO_MAP : tous les logos de assets/stack/ inlinés en data-URI (offline, file://).
 # La soupe cellulaire les charge via ce map quand il existe (sinon chemin relatif en dev).
@@ -88,7 +99,7 @@ deck_js = json.dumps(deck, ensure_ascii=False)
 theme_js = (root / "../../assets/app-theme.js").read_text()
 
 out = f'''<!DOCTYPE html>
-<html lang="fr">
+<html lang="{lang}">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -99,9 +110,9 @@ out = f'''<!DOCTYPE html>
 <body>
   <div id="progress"></div>
   {brand}
-  <nav id="dots" aria-label="Aller à la scène"></nav>
+  <nav id="dots" aria-label="{UI['dots']}"></nav>
   <main id="deck"></main>
-  <div id="hint">↓ molette, → flèche ou clic pour avancer</div>
+  <div id="hint">{UI['hint']}</div>
   <script>{d3}</script>
   <script>{p5}</script>
   <script>
@@ -114,11 +125,11 @@ mountDeck("#deck", DECK);
 </body>
 </html>
 '''
-(root / "talk.html").write_text(out)
+(root / f"talk{suffix}.html").write_text(out)
 
 # Garde-fous
 assert "fetch(" not in out.split("<script>")[-1], "fetch resté dans le script deck"
 assert "export class" not in out, "export class resté"
 assert "import {" not in out, "import resté"
-print(f"talk.html régénéré — {len(out)} octets · {n_inlined} image(s) inlinée(s) · d3+p5 inlinés")
+print(f"talk{suffix}.html régénéré — {len(out)} octets · {n_inlined} image(s) inlinée(s) · d3+p5 inlinés")
 PYEOF

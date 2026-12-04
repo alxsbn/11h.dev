@@ -1,0 +1,80 @@
+{
+ "8dc7ad6": "Graph × Ontology",
+ "bfcee0b": "<b>Graph:</b> your data model. The tables that join with each other and represent your business (sales, leads, customers, costs…). It is the WHAT.",
+ "aa5e6b3": "<b>Ontology:</b> your definitions, your business rules, your skills, your documentation, your processes, your org chart. Everything that explains why things are what they are, and how to use your tables. It is the WHY and the HOW.",
+ "bf91b3d": "<i class=\"sw\" style=\"background:var(--s1)\"></i> Skill",
+ "a8eb942": "<i class=\"sw\" style=\"background:var(--s2)\"></i> Rule",
+ "6e7a48d": "<i class=\"sw\" style=\"background:var(--s3)\"></i> Agent",
+ "d83ef41": "<i class=\"sw\" style=\"background:var(--table)\"></i> Gold table",
+ "9638009": "<i class=\"sw\" style=\"background:var(--ent)\"></i> Business identifier",
+ "8de0723": "<input checked=\"\" id=\"e-onto\" type=\"checkbox\"/><i class=\"ln\" style=\"background:var(--line);opacity:.5\"></i> Citations between files",
+ "bd4268a": "<input checked=\"\" id=\"e-key\" type=\"checkbox\"/><i class=\"ln\" style=\"background:var(--ent)\"></i> Shared keys",
+ "34b5b7c": "<input checked=\"\" id=\"e-lin\" type=\"checkbox\"/><i class=\"ln\" style=\"background:var(--table)\"></i> Lineage between tables",
+ "71383c5": "<input checked=\"\" id=\"e-cross\" type=\"checkbox\"/><i class=\"ln\" style=\"background:var(--thread)\"></i> Threads from ontology to data",
+ "1c40d85": "<input checked=\"\" id=\"spin\" type=\"checkbox\"/> Rotation",
+ "75cba40": "Drag to rotate · scroll to zoom · hover to follow the links",
+ "d0ab1c9": "Jolimoi",
+ "4557688": "Two-level 3D view: the ontology above the graph of gold tables",
+ "_replace": [
+  [
+   "const KIND = { skill: \"Skill\", rule: \"Rule\", agent: \"Agent\", table: \"Table gold\", ent: \"Identifiant métier\" };",
+   "const KIND = { skill: \"Skill\", rule: \"Rule\", agent: \"Agent\", table: \"Gold table\", ent: \"Business identifier\" };"
+  ],
+  [
+   "\"Graphe data : tables gold et identifiants\"",
+   "\"Data graph: gold tables and identifiers\""
+  ],
+  [
+   "\"Ontologie : skills, rules, agents\"",
+   "\"Ontology: skills, rules, agents\""
+  ],
+  [
+   "colonnes documentées</span>",
+   "documented columns</span>"
+  ],
+  [
+   "`<br>Identifiants : ${n.info.ents.join(\", \")}`",
+   "`<br>Identifiers: ${n.info.ents.join(\", \")}`"
+  ],
+  [
+   "\"<br>Aucun identifiant partagé\"",
+   "\"<br>No shared identifier\""
+  ],
+  [
+   "<br>Lignage : ${n.deg.lin} table(s)<br>Citée par ${by.length} fichier(s)",
+   "<br>Lineage: ${n.deg.lin} table(s)<br>Cited by ${by.length} file(s)"
+  ],
+  [
+   "`<br>Clés : <code>",
+   "`<br>Keys: <code>"
+  ],
+  [
+   "<br>Porté par ${n.count} tables gold<br>Cité par ${by.length} fichier(s)",
+   "<br>Carried by ${n.count} gold tables<br>Cited by ${by.length} file(s)"
+  ],
+  [
+   "${fmt(n.lines)} lignes</span>",
+   "${fmt(n.lines)} lines</span>"
+  ],
+  [
+   "`<br>Cite ${cites(n, \"table\")} table(s) et ${cites(n, \"ent\")} identifiant(s)<br>Liens avec d'autres fichiers : ${n.deg.onto}`",
+   "`<br>Cites ${cites(n, \"table\")} table(s) and ${cites(n, \"ent\")} identifier(s)<br>Links to other files: ${n.deg.onto}`"
+  ],
+  [
+   "re:const fmt = n => String\\(n\\)\\.replace\\(.*?\\);",
+   "const fmt = n => String(n).replace(/\\B(?=(\\d{3})+(?!\\d))/g, \",\");"
+  ],
+  [
+   "Déclinaison",
+   "Product variant"
+  ],
+  [
+   "Rémunération",
+   "Compensation"
+  ],
+  [
+   "Bon de réduction",
+   "Discount voucher"
+  ]
+ ]
+}

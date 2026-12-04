@@ -139,7 +139,7 @@ def apply(src, dict_path, dest, lang="en"):
     if missing:
         sys.exit(f"work-i18n: {len(missing)} missing segment(s): {', '.join(missing[:40])}")
     for kind, tag, s in out:
-        new = tr[keys[s]]
+        new = s if tr[keys[s]] == "=" else tr[keys[s]]
         if kind == "html":
             tag.clear()
             for node in list(BeautifulSoup(new, "html.parser").contents):
@@ -154,13 +154,75 @@ def apply(src, dict_path, dest, lang="en"):
         for fr, en in post_links(lang).items():
             html = html.replace(f'"{fr}"', f'"{en}"').replace(f'"https://11h.dev{fr}"', f'"https://11h.dev{en}"')
     for fr, en in tr.get("_replace", []):
-        if fr not in html:
+        if fr.startswith("re:"):  # regex source, for strings holding invisible spaces
+            html, n = re.subn(fr[3:], lambda m: en, html)
+        else:
+            n = html.count(fr)
+            html = html.replace(fr, en)
+        if not n:
             sys.exit(f"work-i18n: _replace source not found: {fr[:80]!r}")
-        html = html.replace(fr, en)
+    if html.startswith("---\n") and "\npermalink:" not in html.split("\n---", 1)[0]:
+        # Jekyll front matter: without a permalink, pretty URLs would publish
+        # en.html as en/index.html and the frame's iframe would 404.
+        root = Path(__file__).resolve().parent.parent
+        url = "/" + Path(dest).resolve().relative_to(root).as_posix()
+        html = f"---\npermalink: {url}\n" + html[4:]
     if "—" in html:
         print("work-i18n: warning, em dash in output", file=sys.stderr)
     Path(dest).write_text(html)
     print(f"work-i18n: {dest} written ({len(keys)} segments)")
+
+
+# JSON content (talk decks): every string value is text, except under these keys.
+JSON_SKIP = {"bgVideo", "byId", "chart", "color", "deltaDir", "dir", "format", "generated",
+             "id", "ids", "image", "images", "img", "into", "key", "kind", "lang", "mark",
+             "media", "op", "poster", "rot", "type", "unit", "video", "frames",
+             "in", "link", "logo", "spillDir", "usage", "source", "accent"}
+MEASURE = re.compile(r"-?[\d.]+(%|px|vw|vh|deg)?")  # x / y hold positions or axis labels
+
+
+def json_strings(node, parent=None):
+    """Yields (container, index, text) for every translatable string, in order."""
+    items = node.items() if isinstance(node, dict) else enumerate(node) if isinstance(node, list) else []
+    for k, v in items:
+        name = k if isinstance(node, dict) else parent
+        if isinstance(v, str):
+            if name not in JSON_SKIP and LETTER.search(v) and not MEASURE.fullmatch(v):
+                yield node, k, v
+        else:
+            yield from json_strings(v, name)
+
+
+def extract_json(src):
+    data = json.loads(Path(src).read_text())
+    table = {}
+    for _, _, s in json_strings(data):
+        table.setdefault(key(s), s)
+    json.dump(table, sys.stdout, ensure_ascii=False, indent=1)
+    print()
+
+
+def apply_json(src, dict_path, dest, lang="en"):
+    data = json.loads(Path(src).read_text())
+    tr = json.loads(Path(dict_path).read_text())
+    found = list(json_strings(data))
+    for _, _, s in found:
+        if not tr.get(key(s)):
+            auto = automatic(s, lang)
+            if auto is not None:
+                tr[key(s)] = auto
+    missing = sorted({key(s) for _, _, s in found if not tr.get(key(s))})
+    if missing:
+        sys.exit(f"work-i18n: {len(missing)} missing segment(s): {', '.join(missing[:40])}")
+    for node, k, s in found:
+        node[k] = s if tr[key(s)] == "=" else tr[key(s)]
+    if isinstance(data, dict) and isinstance(data.get("meta"), dict):
+        data["meta"]["lang"] = lang
+    out = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
+    if "—" in out:
+        print("work-i18n: warning, em dash in output", file=sys.stderr)
+    Path(dest).write_text(out)
+    print(f"work-i18n: {dest} written ({len(found)} strings)")
 
 
 if __name__ == "__main__":
@@ -169,5 +231,9 @@ if __name__ == "__main__":
         extract(*args)
     elif cmd == "apply" and len(args) in (3, 4):
         apply(*args)
+    elif cmd == "extract-json" and len(args) == 1:
+        extract_json(*args)
+    elif cmd == "apply-json" and len(args) in (3, 4):
+        apply_json(*args)
     else:
         sys.exit(__doc__)

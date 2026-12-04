@@ -78,11 +78,11 @@ python3 scripts/work-i18n.py extract apps/<slug>/index.html   # numbered segment
 # write apps/<slug>/i18n.en.json : {"1": "...", ...} (plus "_replace" pairs for inline scripts)
 python3 scripts/work-i18n.py apply apps/<slug>/index.html apps/<slug>/i18n.en.json apps/<slug>/en.html
 ```
-After editing a French app, re-run `apply`: it fails on any segment the JSON does not cover yet. Talks keep one deck per language (`deck.json`, `deck.en.json`) and build `talk.html` / `talk.en.html`.
+After editing a French app, re-run `apply`: it fails on any segment the JSON does not cover yet. A value `"="` keeps the French string (brand names, code). Talks keep one deck per language: `python3 scripts/work-i18n.py apply-json apps/<deck>/deck.json apps/<deck>/i18n.en.json apps/<deck>/deck.en.json`, then `bash apps/<deck>/build.sh en` writes `talk.en.html` (plain `build.sh` still writes the French `talk.html`). The data job family tree is bilingual inside the app: its frames pass `?lang=fr` / `?lang=en`.
 
 Every app loads `<script src="/assets/app-theme.js"></script>` in its `<head>` and must work in both themes. The header toggle writes `localStorage.theme`; the script mirrors it on `<html data-theme>` and listens to the `storage` event, so the app inside the iframe switches live. Write colors as CSS variables with a dark block (`@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {…} }` plus `:root[data-theme="dark"] {…}`), never as hex values in rules. The longread base provides `--bg`, `--bg-rgb`, `--paper`, `--paper-rgb`, `--card`, `--ink`, `--muted`, `--line`, `--accent`, `--on-accent`, `--c1` to `--c4`. Dark values follow the site: background `#1a1a1a`, coral accent.
 
-`apps/storydeck-agentic/talk.html` is generated: edit `index.html`, `engine.js` or `cellular.js`, then run `bash apps/storydeck-agentic/build.sh` (it inlines `assets/app-theme.js`).
+`apps/storydeck-agentic/talk.html` and `talk.en.html` are generated: edit `index.html`, `engine.js` or `cellular.js`, then run `bash apps/storydeck-agentic/build.sh` and `bash apps/storydeck-agentic/build.sh en` (they inline `assets/app-theme.js`).
 
 ## Post Format
 
