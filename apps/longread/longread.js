@@ -7,7 +7,8 @@ window.Longread = (() => {
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const narrow = matchMedia('(max-width: 900px)').matches;
-  const fr = n => n.toLocaleString('fr-FR').replace(/ | /g, ' ');
+  // Formate un nombre dans la langue de la page (`fr` garde son nom : les apps l'appellent ainsi).
+  const fr = n => document.documentElement.lang === 'en' ? n.toLocaleString('en-US') : n.toLocaleString('fr-FR').replace(/ | /g, ' ');
 
   function countTo(el, to, { from, dur = 900, fmt = fr } = {}) {
     const start = from ?? +(el.dataset.v || 0);

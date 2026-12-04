@@ -35,7 +35,7 @@
     <div class="header-right">
       {%- assign switch_url = page.alt_url -%}
       {%- if page.work and switch_url == nil -%}
-        {%- comment -%} Un travail n'existe qu'en une langue : la bascule mène à la page Travaux de l'autre langue. {%- endcomment -%}
+        {%- comment -%} Un travail sans version dans l'autre langue : la bascule mène à la page Travaux de l'autre langue. {%- endcomment -%}
         {%- if page_lang == "en" -%}
           {%- assign switch_url = "/fr/travaux/" -%}
         {%- else -%}
@@ -49,6 +49,14 @@
           {%- assign other_lang = "en" -%}
         {%- endif -%}
         {%- assign translated = site.posts | where: "ref", page.ref | where: "lang", other_lang | first -%}
+        {%- unless translated -%}
+          {%- comment -%} Travaux : les cadres FR et EN partagent un `ref` (le cadre FR n'a pas de `lang`). {%- endcomment -%}
+          {%- assign twins = site.pages | where: "work", true | where: "ref", page.ref -%}
+          {%- for twin in twins -%}
+            {%- assign twin_lang = twin.lang | default: site.default_lang -%}
+            {%- if twin_lang == other_lang -%}{%- assign translated = twin -%}{%- endif -%}
+          {%- endfor -%}
+        {%- endunless -%}
         {%- if translated -%}
           {%- assign switch_url = translated.url -%}
         {%- endif -%}
