@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Grandeur et décadence d'une startup</title>
+<meta name="description" content="Six ans dans une startup, de l'euphorie du Covid à la fermeture, relus à la lumière de la grandeur et de la décadence de Rome.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Spectral:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/apps/longread/longread.css">
+<script src="/assets/app-theme.js"></script>
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  /* Ouverture sans photo : la frise tient lieu d'image */
+  .top { max-width: 1100px; margin: 0 auto; padding: 14vh 24px 2vh; }
+  .top h1 { font-size: clamp(44px, 7vw, 100px); line-height: 1; letter-spacing: -.01em; }
+  .top .lede { font-size: clamp(20px, 2vw, 25px); line-height: 1.45; font-style: italic; color: var(--muted); max-width: 760px; margin-top: 24px; }
+
+  /* Frise */
+  .frise { margin: 7vh 0 0; }
+  .frise .scroller { overflow-x: auto; overflow-y: visible; padding-top: 8px; }
+  .chart { position: relative; height: 400px; min-width: 720px; }
+  .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .chart .area { fill: var(--accent); opacity: .14; }
+  .chart .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+  .chart .grid { stroke: var(--line); stroke-width: 1; }
+  .chart .axis { fill: var(--muted); font: 13px var(--serif); }
+  .chart .ann { stroke: var(--in); stroke-width: 1; stroke-dasharray: 3 4; }
+  .chart .annt { fill: var(--muted); font: italic 14px var(--serif); }
+  .chart .band { fill: var(--mark); opacity: .55; }
+  .chart .stem { stroke: var(--accent); stroke-width: 1.5; }
+  .dot {
+    position: absolute; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%;
+    background: var(--bg); border: 2px solid var(--accent); cursor: pointer; z-index: 2;
+    transition: transform .2s, background-color .2s;
+  }
+  .dot:hover, .dot:focus-visible { background: var(--accent); transform: scale(1.3); outline: none; }
+  .tip {
+    position: absolute; z-index: 3; pointer-events: none; transform: translate(-50%, calc(-100% - 14px));
+    background: var(--card); border: 1px solid var(--line); border-radius: 6px; box-shadow: 0 6px 20px var(--shadow);
+    padding: 6px 12px; font-size: 16px; line-height: 1.3; white-space: nowrap; opacity: 0; transition: opacity .15s;
+  }
+  .tip.on { opacity: 1; }
+  .tip small { display: block; color: var(--accent); font-size: 12px; letter-spacing: .1em; text-transform: uppercase; }
+  .frise figcaption { max-width: 760px; }
+
+  /* Chronologie */
+  .chrono { list-style: none; padding: 0; margin: 5vh 0 0; columns: 3; column-gap: 32px; font-size: 16px; line-height: 1.45; }
+  .chrono li { break-inside: avoid; display: flex; gap: 12px; padding: 5px 0; border-top: 1px solid var(--line); }
+  .chrono .d { color: var(--muted); min-width: 7.2em; font-variant-numeric: tabular-nums; }
+  .chrono a { text-decoration: none; }
+  .chrono a:hover { color: var(--accent); }
+
+  /* Parties */
+  .part { max-width: 680px; margin: 16vh auto 4vh; padding: 0 24px; }
+  .part .num { font-size: 15px; letter-spacing: .18em; text-transform: uppercase; color: var(--accent); margin-bottom: 8px; }
+  .part h2 { font-size: clamp(44px, 6vw, 80px); line-height: 1; }
+  .part .sub { font-size: 20px; font-style: italic; color: var(--muted); margin-top: 14px; }
+
+  /* Leçons */
+  .lesson { padding: 6vh 0 2vh; scroll-margin-top: 60px; }
+  .lesson .meta { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+  .lesson .meta a { color: var(--muted); text-decoration: none; margin-left: 10px; letter-spacing: .06em; }
+  .lesson .meta a:hover { color: var(--accent); }
+  .lesson h3 { font-size: clamp(30px, 3.6vw, 42px); line-height: 1.1; margin: 6px 0 18px; }
+  .lesson .rule { font-size: 1.08em; }
+  .lesson .hist { font-size: 18px; line-height: 1.65; color: var(--muted); border-left: 2px solid var(--line); padding-left: 18px; margin-top: 1em; }
+
+  @media (max-width: 900px) {
+    .top { padding-top: 10vh; }
+    .chart { height: 340px; }
+    .chrono { columns: 1; }
+    .lesson .hist { font-size: 16px; }
+  }
+</style>
+</head>
+<body>
+
+<header id="bar" aria-hidden="true">
+  <span class="t">Grandeur et décadence d'une startup</span>
+  <span class="c" id="barChapter"></span>
+  <span class="p" id="barProgress"></span>
+</header>
+
+<section id="hero" data-chapter="">
+  <div class="top">
+    <div class="kicker">Grand format</div>
+    <h1>Grandeur et décadence d'une startup</h1>
+    <p class="lede">Six ans dans une startup, de l'euphorie du Covid à la fermeture, relus à la lumière de la grandeur et de la décadence de Rome.</p>
+
+    <figure class="frise" id="frise">
+      <div class="scroller">
+        <div class="chart" id="chart" role="img" aria-label="Courbe de la superficie de l'État romain de 509 av. J.-C. à 476, avec les épisodes du texte placés sur la courbe">
+          <svg id="svg"></svg>
+          <div class="tip" id="tip"></div>
+        </div>
+      </div>
+      <figcaption>Superficie approximative du territoire contrôlé par Rome, en millions de km², d'après les estimations de Rein Taagepera, interpolées entre ses points de mesure. Après le partage de 395, la courbe suit l'Occident seul. Chaque point renvoie à une leçon.</figcaption>
+    </figure>
+
+    <ol class="chrono">
+      <li><span class="d">494 av. J.-C.</span><a href="#tribun">Le tribun de la plèbe</a></li>
+      <li><span class="d">260 av. J.-C.</span><a href="#corbeau">Le corbeau</a></li>
+      <li><span class="d">216 av. J.-C.</span><a href="#fortuna">Fortuna</a></li>
+      <li><span class="d">59 av. J.-C.</span><a href="#actes">Les actes publics</a></li>
+      <li><span class="d">49 av. J.-C.</span><a href="#rubicon">Le Rubicon</a></li>
+      <li><span class="d">44 av. J.-C.</span><a href="#augures">Les augures</a></li>
+      <li><span class="d">6</span><a href="#primes">Les primes des légions</a></li>
+      <li><span class="d">9</span><a href="#varus">Le tribut de Varus</a></li>
+      <li><span class="d">14</span><a href="#res-gestae">Les Res Gestae</a></li>
+      <li><span class="d">64</span><a href="#domus-aurea">La Domus Aurea</a></li>
+      <li><span class="d">107</span><a href="#pain-et-jeux">Du pain et des jeux</a></li>
+      <li><span class="d">193</span><a href="#pretoriens">La garde prétorienne</a></li>
+      <li><span class="d">212</span><a href="#caracalla">L'édit de Caracalla</a></li>
+      <li><span class="d">235 à 284</span><a href="#spqr">SPQR</a></li>
+      <li><span class="d">260</span><a href="#limes">Le limes</a></li>
+      <li><span class="d">Années 260</span><a href="#denier">Le denier</a></li>
+      <li><span class="d">476</span><a href="#voies-romaines">Les voies romaines</a></li>
+    </ol>
+  </div>
+</section>
+
+<div class="prose" style="margin-top: 10vh">
+  <p class="first">Je suis arrivé dans une startup un lundi de décembre 2020, en plein Covid, et j'en pars un lundi de décembre 2026, six ans jour pour jour plus tard, au moment où elle ferme ses portes. Mes collègues ont déjà raconté cette aventure et ses gens mieux que je ne le ferais, alors je garde ce qui survit à l'histoire particulière, les leçons qui paraissent évidentes dans le monde des startups et qu'on oublie dès qu'on est dedans.</p>
+  <p>Pour les ranger, j'emprunte à Montesquieu et à Gibbon le plan de la grandeur et de la décadence de Rome. Une startup ressemble à un empire en accéléré, qui naît république, devient empire en deux levées de fonds et peut tomber en moins de temps qu'il n'en faut à un historien pour écrire un chapitre.</p>
+</div>
+
+<div class="part" data-chapter="Grandeur">
+  <p class="num">Partie I</p>
+  <h2>Grandeur</h2>
+  <p class="sub">De la sécession de la plèbe à l'apogée sous Trajan</p>
+</div>
+
+<section class="lesson reveal" id="tribun" data-year="-494" data-date="494 av. J.-C." data-title="Le tribun de la plèbe" data-chapter="Le tribun de la plèbe">
+  <div class="prose">
+    <p class="meta">494 av. J.-C.<a href="#frise">↑ frise</a></p>
+    <h3>Le tribun de la plèbe</h3>
+    <p class="rule">Ceux qui exécutent doivent pouvoir contester une décision sans risque et recevoir une réponse, et la transparence en est la condition, car on ne discute pas un plan dont on ignore les chiffres.</p>
+    <p class="hist">En 494 av. J.-C., la plèbe quitte Rome pour le mont Sacré et n'y revient qu'en obtenant des tribuns capables d'opposer leur veto au Sénat. Dans une entreprise, la sécession reste silencieuse, car les gens gardent leur poste et cessent d'y croire.</p>
+  </div>
+</section>
+
+<section class="lesson reveal" id="corbeau" data-year="-260" data-date="260 av. J.-C." data-title="Le corbeau" data-chapter="Le corbeau">
+  <div class="prose">
+    <p class="meta">260 av. J.-C.<a href="#frise">↑ frise</a></p>
+    <h3>Le corbeau</h3>
+    <p class="rule">S'inspirer des autres est sain, à condition d'adapter ce qu'on emprunte à sa taille et à ses forces.</p>
+    <p class="hist">Rome copie une galère carthaginoise échouée pour bâtir sa première flotte, puis lui ajoute le <em>corvus</em>, une passerelle d'abordage qui change le combat naval en combat d'infanterie, le seul que ses légions savaient gagner, et bat Carthage à Mylae en 260 av. J.-C.</p>
+  </div>
+</section>
+
+<section class="lesson reveal" id="fortuna" data-year="-216" data-date="216 av. J.-C." data-title="Fortuna" data-chapter="Fortuna">
+  <div class="prose">
+    <p class="meta">216 av. J.-C.<a href="#frise">↑ frise</a></p>
+    <h3>Fortuna</h3>
+    <p class="rule">La chance fait partie du processus, et l'accepter revient à se demander, quand tout va bien, ce qui resterait si le vent tombait.</p>
+    <p class="hist">Rome a survécu à Cannes parce qu'Hannibal n'a pas marché sur la ville, et Machiavel laissait à la fortune l'arbitrage de la moitié de nos actions. La grandeur de Rome tient à ce qu'elle a fait de l'autre moitié.</p>
+  </div>
+</section>
+
+<section class="lesson reveal" id="actes" data-year="-59" data-date="59 av. J.-C." data-title="Les actes publics" data-chapter="Les actes publics">
+  <div class="prose">
+    <p class="meta">59 av. J.-C.<a href="#frise">↑ frise</a></p>
+    <h3>Les actes publics</h3>
+    <p class="rule">Une décision qu'on n'écrit pas ne peut être ni contestée ni évaluée, et une organisation qui ne relit pas ses échecs les répète.</p>
+    <p class="hist">César fait afficher chaque jour au Forum les actes du Sénat. Auguste en interdit la publication, au moment même où le pouvoir se concentre entre ses mains.</p>
+  </div>
+</section>
+
+<section class="lesson reveal" id="rubicon" data-year="-49" data-date="49 av. J.-C." data-title="Le Rubicon" data-chapter="Le Rubicon">
+  <div class="prose">
+    <p class="meta">49 av. J.-C.<a href="#frise">↑ frise</a></p>
+    <h3>Le Rubicon</h3>
+    <p class="rule">Une startup existe pour prendre des risques, et un risque se prend jusqu'au bout, car la demi-mesure tue plus lentement et plus sûrement.</p>
+    <p class="hist">César franchit le Rubicon en 49 av. J.-C., et Hadrien, un siècle et demi plus tard, abandonne les conquêtes de Trajan pour bâtir un mur. Les deux choix s'opposent en tout, mais chacun engage l'empire dans une direction claire.</p>
+  </div>
+</section>
+
+<section class="lesson reveal" id="augures" data-year="-44" data-date="44 av. J.-C." data-title="Les augures" data-chapter="Les augures">
+  <div class="prose">
+    <p class="meta">44 av. J.-C.<a href="#frise">↑ frise</a></p>
+    <h3>Les augures</h3>
+    <p class="rule">Un tableau de bord sert à voir ce qui ne va pas, et chercher le signe favorable revient à cesser de piloter.</p>
+    <p class="hist">Les généraux romains consultaient les poulets sacrés avant la bataille, et le présage était bon s'ils mangeaient avec appétit. Cicéron s'en moque dans <em>De la divination</em>, car on les affamait avant l'épreuve.</p>
+  </div>
+</section>
+
+<section class="lesson reveal" id="primes" data-year="6" data-date="6 apr. J.-C." data-title="Les primes des légions" data-chapter="Les primes des légions">
+  <div class="prose">
+    <p class="meta">6 apr. J.-C.<a href="#frise">↑ frise</a></p>
+    <h3>Les primes des légions</h3>
+    <p class="rule">Le succès se partage avec tous, dès le départ, en disant clairement ce qu'il peut valoir, car une promesse floue n'engage personne.</p>
+    <p class="hist">À la fin de la République, les soldats suivaient le général qui leur promettait des terres, et Rome a payé cette loyauté par des guerres civiles. Auguste a fait de la prime des vétérans une règle connue et financée d'avance, et l'armée a cessé de choisir son camp.</p>
+  </div>
+</section>
+
+<section class="lesson reveal" id="varus" data-year="9" data-date="9 apr. J.-C." data-title="Le tribut de Varus" data-chapter="Le tribut de Varus">
+  <div class="prose">
+    <p class="meta">9 apr. J.-C.<a href="#frise">↑ frise</a></p>
+    <h3>Le tribut de Varus</h3>
+    <p class="rule">Le chiffre d'affaires mesure une conséquence, et la boussole d'une entreprise doit décrire ce que vivent ses clients, car tout ce qu'on pilote hérite de ce qu'on a choisi de regarder.</p>
+    <p class="hist">Varus gouvernait la Germanie comme une province soumise parce que le tribut rentrait, jusqu'à ce que trois légions disparaissent à Teutobourg en l'an 9. Le tribut disait ce que Rome prélevait, et rien de ce que les Germains pensaient d'elle.</p>
+  </div>
+</section>
+
+<section class="lesson reveal" id="res-gestae" data-year="14" data-date="14 apr. J.-C." data-title="Les Res Gestae" data-chapter="Les Res Gestae">
+  <div class="prose">
+    <p class="meta">14 apr. J.-C.<a href="#frise">↑ frise</a></p>
+    <h3>Les Res Gestae</h3>
+    <p class="rule">Ce qu'on dit à l'extérieur doit être ce qu'on sait à l'intérieur, car les équipes connaissent toujours la vérité.</p>
+    <p class="hist">Auguste a fait graver dans le bronze le récit de son règne, les <em>Res Gestae</em>, où Teutobourg et ses trois légions perdues ne figurent pas.</p>
+  </div>
+</section>
+
+<section class="lesson reveal" id="domus-aurea" data-year="64" data-date="64" data-title="La Domus Aurea" data-chapter="La Domus Aurea">
+  <div class="prose">
+    <p class="meta">64<a href="#frise">↑ frise</a></p>
+    <h3>La Domus Aurea</h3>
+    <p class="rule">L'argent levé sert à avancer, et tout ce qu'il finance pour se montrer manquera le jour où il faudra tenir.</p>
+    <p class="hist">Après l'incendie de 64, Néron bâtit au cœur de Rome un palais couvert d'or. Ses successeurs ont asséché son lac pour construire à la place un amphithéâtre ouvert au peuple, le Colisée.</p>
+  </div>
+</section>
+
+<section class="lesson reveal" id="pain-et-jeux" data-year="107" data-date="107" data-title="Du pain et des jeux" data-chapter="Du pain et des jeux">
+  <div class="prose">
+    <p class="meta">107<a href="#frise">↑ frise</a></p>
+    <h3>Du pain et des jeux</h3>
+    <p class="rule">Les rituels accompagnent une direction claire et ne la remplacent jamais, car sans elle ils sonnent faux.</p>
+    <p class="hist">Juvénal reprochait aux Romains de ne plus réclamer que du pain et des jeux. Trajan offrit cent vingt-trois jours de spectacles pour fêter la conquête de la Dacie, qui en disaient long sur sa générosité et rien sur l'état de l'empire.</p>
+  </div>
+</section>
+
+<div class="part" data-chapter="Décadence">
+  <p class="num">Partie II</p>
+  <h2>Décadence</h2>
+  <p class="sub">De l'empire mis aux enchères à la chute de l'Occident</p>
+</div>
+
+<section class="lesson reveal" id="pretoriens" data-year="193" data-date="193" data-title="La garde prétorienne" data-chapter="La garde prétorienne">
+  <div class="prose">
+    <p class="meta">193<a href="#frise">↑ frise</a></p>
+    <h3>La garde prétorienne</h3>
+    <p class="rule">Ceux qui fondent une entreprise doivent garder assez de contrôle pour l'opérer librement, car un pouvoir exercé loin du terrain choisit sur des titres plutôt que sur la connaissance du métier.</p>
+    <p class="hist">En 193, les prétoriens assassinent Pertinax et mettent l'empire aux enchères. Didius Julianus l'emporte et règne soixante-six jours.</p>
+  </div>
+</section>
+
+<section class="lesson reveal" id="caracalla" data-year="212" data-date="212" data-title="L'édit de Caracalla" data-chapter="L'édit de Caracalla">
+  <div class="prose">
+    <p class="meta">212<a href="#frise">↑ frise</a></p>
+    <h3>L'édit de Caracalla</h3>
+    <p class="rule">On recrute pour élever le niveau d'une équipe, et une personne qui la fait progresser vaut mieux que plusieurs qui la remplissent.</p>
+    <p class="hist">La citoyenneté romaine se gagnait par vingt-cinq ans de service. En 212, Caracalla l'accorde à presque tous les hommes libres, surtout pour élargir l'impôt, et le titre qui distinguait cesse de distinguer.</p>
+  </div>
+</section>
+
+<section class="lesson reveal" id="spqr" data-year="235" data-date="235 à 284" data-title="SPQR" data-chapter="SPQR">
+  <div class="prose">
+    <p class="meta">235 à 284<a href="#frise">↑ frise</a></p>
+    <h3>SPQR</h3>
+    <p class="rule">Une organisation qui ne sait pas se dire en une phrase ne sait pas où elle va, et plus le métier est complexe, plus cette phrase compte.</p>
+    <p class="hist">Quatre lettres, <em>Senatus Populusque Romanus</em>, figuraient sur les enseignes des légions et sur les monnaies, et chaque soldat savait au nom de qui il se battait. Pendant la crise du IIIe siècle, chaque empereur proclamé par ses troupes apportait sa propre promesse, et l'empire s'est fragmenté.</p>
+  </div>
+</section>
+
+<section class="lesson reveal" id="limes" data-year="260" data-date="260" data-title="Le limes" data-chapter="Le limes">
+  <div class="prose">
+    <p class="meta">260<a href="#frise">↑ frise</a></p>
+    <h3>Le limes</h3>
+    <p class="rule">Chaque front ouvert doit être tenu, et une organisation qui grandit plus vite qu'elle ne sait tenir le terrain finit par ne plus rien tenir.</p>
+    <p class="hist">Le limes, la frontière fortifiée de l'empire, courait du mur d'Hadrien aux déserts d'Arabie. Au IIIe siècle, Goths, Alamans et Perses l'attaquent en même temps, et Rome découvre qu'elle ne peut pas tout défendre à la fois.</p>
+  </div>
+</section>
+
+<section class="lesson reveal" id="denier" data-year="266" data-date="Années 260" data-title="Le denier" data-chapter="Le denier">
+  <div class="prose">
+    <p class="meta">Années 260<a href="#frise">↑ frise</a></p>
+    <h3>Le denier</h3>
+    <p class="rule">La confiance se construit lentement et se perd en une décision, et quand on reprend ce qu'on avait promis, les meilleurs partent les premiers, car ce sont eux qui ont le plus d'options.</p>
+    <p class="hist">Pour payer ses armées, Rome réduit peu à peu l'argent contenu dans le denier, jusqu'à n'en garder que quelques pour cent. Les Romains gardent les vieilles pièces et dépensent les nouvelles, et la mauvaise monnaie chasse la bonne.</p>
+  </div>
+</section>
+
+<section class="lesson reveal" id="voies-romaines" data-year="476" data-date="476" data-title="Les voies romaines" data-chapter="Les voies romaines">
+  <div class="prose">
+    <p class="meta">476<a href="#frise">↑ frise</a></p>
+    <h3>Les voies romaines</h3>
+    <p class="rule">L'Empire d'Occident tombe en 476, et ses routes lui survivent deux mille ans. Une startup tient de la même façon par une infrastructure qu'on ne voit pas, les gens qui la font tourner chaque jour, et on peut leur demander beaucoup tant qu'on leur laisse une raison d'y croire. Le manque de sens les use bien plus que la charge de travail.</p>
+    <p>J'ai ma part dans cette histoire, comme chacun de ceux qui l'ont vécue. Les routes restent, et ceux qui les ont tracées repartent avec ce qu'ils ont appris.</p>
+  </div>
+</section>
+
+<footer class="end">
+  <div class="prose">
+    <p>La courbe d'ouverture reprend les ordres de grandeur publiés par Rein Taagepera (« Size and Duration of Empires », <em>Social Science History</em>, 1979), interpolés entre ses points de mesure. Les sécessions de la Gaule et de Palmyre, entre 260 et 274, y apparaissent comme un creux, et le partage de 395 comme une chute, puisque la courbe suit ensuite l'Occident seul.</p>
+    <p>Écrit en décembre 2026, au moment de quitter une startup après six ans.</p>
+  </div>
+</footer>
+
+<script src="/apps/longread/longread.js"></script>
+<script>
+(() => {
+  // Superficie approximative (millions de km²), ordres de grandeur d'après Taagepera, interpolés.
+  const D = [[-509,.01],[-494,.012],[-390,.02],[-338,.05],[-290,.12],[-264,.15],[-241,.2],[-218,.3],[-201,.42],
+    [-146,.8],[-100,1.2],[-50,1.95],[-25,2.75],[14,3.5],[50,3.9],[107,4.6],[117,5],[138,4.75],[200,4.7],[250,4.6],
+    [258,4.4],[262,3],[271,2.3],[274,4.4],[300,4.4],[390,4.4],[395,2.4],[410,2],[439,1.6],[455,1.2],[476,.35]];
+  const X0 = -520, X1 = 490, VMAX = 5.6;
+  const ANN = [[-509,'République'],[-27,'Empire'],[117,'Apogée'],[395,'Partage'],[476,'Chute']];
+  const val = yr => {
+    if (yr <= D[0][0]) return D[0][1];
+    for (let i = 1; i < D.length; i++) if (yr <= D[i][0]) {
+      const [a, va] = D[i-1], [b, vb] = D[i];
+      return va + (vb - va) * (yr - a) / (b - a);
+    }
+    return D[D.length-1][1];
+  };
+  const chart = document.getElementById('chart'), svg = document.getElementById('svg'), tip = document.getElementById('tip');
+  const events = [...document.querySelectorAll('.lesson[data-year]')].map(s => ({
+    id: s.id, yr: +s.dataset.year, date: s.dataset.date, title: s.dataset.title
+  })).sort((a, b) => a.yr - b.yr);
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (n, a, parent = svg) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); parent.appendChild(e); return e; };
+
+  function draw() {
+    const W = chart.clientWidth, H = chart.clientHeight, L = 30, R = 18, T = 40, B = 34;
+    const x = yr => L + (yr - X0) / (X1 - X0) * (W - L - R);
+    const y = v => H - B - v / VMAX * (H - T - B);
+    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+    svg.innerHTML = '';
+    chart.querySelectorAll('.dot').forEach(d => d.remove());
+
+    for (const v of [1, 2, 3, 4, 5]) {
+      el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'grid' });
+      el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }).textContent = v;
+    }
+    for (let t = -500; t <= 400; t += 100) {
+      el('text', { x: x(t), y: H - B + 22, 'text-anchor': 'middle', class: 'axis' })
+        .textContent = t < 0 ? `${-t} av.` : (t === 0 ? '1' : t);
+    }
+    el('rect', { x: x(235), y: T, width: x(284) - x(235), height: H - B - T, class: 'band' });
+    el('text', { x: (x(235) + x(284)) / 2, y: T - 10, 'text-anchor': 'middle', class: 'annt' }).textContent = 'Crise';
+    for (const [yr, label] of ANN) {
+      el('line', { x1: x(yr), x2: x(yr), y1: T - 4, y2: H - B, class: 'ann' });
+      el('text', { x: x(yr), y: T - 10, 'text-anchor': yr < -400 ? 'start' : (yr > 450 ? 'end' : 'middle'), class: 'annt' }).textContent = label;
+    }
+    const pts = D.map(([yr, v]) => `${x(yr).toFixed(1)},${y(v).toFixed(1)}`);
+    el('path', { d: `M${x(D[0][0])},${y(0)} L${pts.join(' L')} L${x(D[D.length-1][0])},${y(0)} Z`, class: 'area' });
+    el('path', { d: `M${pts.join(' L')}`, class: 'line' });
+    el('line', { x1: L, x2: W - R, y1: y(0), y2: y(0), class: 'grid' });
+
+    // Chaque point reste sur sa date. Quand deux épisodes sont trop proches, le suivant
+    // descend d'un cran sous la courbe, relié à elle par un trait.
+    const gap = 19, step = 22, placed = [];
+    events.forEach(e => {
+      const px = x(e.yr), cy = y(val(e.yr));
+      let py = cy;
+      while (placed.some(p => Math.abs(p.x - px) < gap && Math.abs(p.y - py) < gap)) py += step;
+      placed.push({ x: px, y: py });
+      if (py !== cy) el('line', { x1: px, x2: px, y1: cy, y2: py, class: 'stem' });
+      const a = document.createElement('a');
+      a.className = 'dot'; a.href = `#${e.id}`;
+      a.style.left = `${px}px`; a.style.top = `${py}px`;
+      a.setAttribute('aria-label', `${e.title}, ${e.date}`);
+      const show = () => { tip.innerHTML = `<small>${e.date}</small>${e.title}`; tip.style.left = `${px}px`; tip.style.top = `${py}px`; tip.classList.add('on'); };
+      const hide = () => tip.classList.remove('on');
+      a.addEventListener('mouseenter', show); a.addEventListener('focus', show);
+      a.addEventListener('mouseleave', hide); a.addEventListener('blur', hide);
+      chart.appendChild(a);
+    });
+  }
+  draw();
+  let rz; addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(draw, 120); });
+  Longread.init({});
+})();
+</script>
+</body>
+</html>
