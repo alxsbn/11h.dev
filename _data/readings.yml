@@ -1,7 +1,7 @@
 # Readings: the books shown on /fr/lectures/ and /en/readings/.
 #
-# Order matters: the page lists books in the order of this file, oldest first.
-# Insert a new book at its place in time.
+# Keep this file oldest first and insert a new book at its place in time:
+# the page reverses it and shows the most recent book first.
 #
 # Fields
 #   id        anchor slug, also the cover file name stem
@@ -21,8 +21,7 @@
   title_fr: "L'Art de la guerre"
   title_en: "The Art of War"
   authors: "Sun Tzu"
-  cover: ""
-  tint: "#8c2f27"
+  cover: art-of-war.jpg
   note_fr: ""
   note_en: ""
 
@@ -107,8 +106,7 @@
   year: 2011
   title_fr: "Agile Data Warehouse Design"
   authors: "Lawrence Corr, Jim Stagnitto"
-  cover: ""
-  tint: "#2f5d62"
+  cover: agile-data-warehouse-design.jpg
   note_fr: ""
   note_en: ""
 
@@ -116,9 +114,7 @@
   year: 2012
   title_fr: "Valve Handbook for New Employees"
   authors: "Valve"
-  cover: ""
-  tint: "#f4f1ea"
-  ink: "#1a1a1a"
+  cover: valve-handbook.jpg
   note_fr: ""
   note_en: ""
 
@@ -151,9 +147,7 @@
   year: 2023
   title_fr: "Growth Levers and How to Find Them"
   authors: "Matt Lerner"
-  cover: ""
-  tint: "#d9a43b"
-  ink: "#1a1a1a"
+  cover: growth-levers.jpg
   note_fr: ""
   note_en: ""
 

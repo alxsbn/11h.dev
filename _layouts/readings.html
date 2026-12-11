@@ -3,10 +3,10 @@ layout: default
 ---
 {%- assign page_lang = page.lang | default: site.default_lang -%}
 {%- assign t = site.data.translations[page_lang] -%}
-{%- assign books = site.data.readings -%}
+{%- assign books = site.data.readings | reverse -%}
 {%- comment -%}
-  Readings page. Books come from _data/readings.yml, in file order (oldest
-  first). The page opens on a wall of covers; each cover links to its reading
+  Readings page. Books come from _data/readings.yml, kept oldest first in
+  the file and shown most recent first. The page opens on a wall of covers; each cover links to its reading
   note below, where cover and note alternate sides.
 {%- endcomment -%}
 
