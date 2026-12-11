@@ -50,6 +50,24 @@
   note_fr: ""
   note_en: ""
 
+- id: getting-things-done
+  year: 2001
+  title_fr: "S'organiser pour réussir (Getting Things Done)"
+  title_en: "Getting Things Done"
+  authors: "David Allen"
+  cover: getting-things-done.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: wisdom-of-crowds
+  year: 2004
+  title_fr: "La Sagesse des foules"
+  title_en: "The Wisdom of Crowds"
+  authors: "James Surowiecki"
+  cover: wisdom-of-crowds.jpg
+  note_fr: ""
+  note_en: ""
+
 - id: four-hour-workweek
   year: 2007
   title_fr: "La Semaine de 4 heures"
