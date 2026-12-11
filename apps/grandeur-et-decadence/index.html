@@ -78,6 +78,12 @@
   .lesson .knot { position: absolute; left: 50%; top: 8vh; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); z-index: 2; }
   .lesson > .prose { width: min(580px, 55%); max-width: none; margin: 26px 0 0; padding: 22px 28px 20px; }
   .lesson.r > .prose { margin-left: auto; }
+  @media (min-width: 901px) {
+    .lesson.l > .prose { text-align: right; }
+    .lesson.l .meta { display: flex; flex-direction: row-reverse; justify-content: flex-start; align-items: baseline; }
+    .lesson.l .meta a { margin: 0 10px 0 0; }
+    .lesson.l .hist { border-left: 0; border-right: 2px solid var(--line); padding: 0 18px 0 0; }
+  }
   @media (max-width: 900px) {
     .vie { padding: 0 16px 4vh; }
     .vie::before { left: 24px; }
