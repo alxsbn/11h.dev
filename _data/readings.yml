@@ -76,6 +76,15 @@
   note_fr: ""
   note_en: ""
 
+- id: liberte-et-cie
+  year: 2009
+  title_fr: "Liberté & Cie"
+  title_en: "Freedom, Inc."
+  authors: "Isaac Getz, Brian M. Carney"
+  cover: liberte-et-cie.jpg
+  note_fr: ""
+  note_en: ""
+
 - id: employees-first
   year: 2010
   title_fr: "Les Employés d'abord, les clients ensuite"
@@ -102,6 +111,15 @@
   note_fr: ""
   note_en: ""
 
+- id: lean-startup
+  year: 2011
+  title_fr: "Lean Startup"
+  title_en: "The Lean Startup"
+  authors: "Eric Ries"
+  cover: lean-startup.jpg
+  note_fr: ""
+  note_en: ""
+
 - id: agile-data-warehouse-design
   year: 2011
   title_fr: "Agile Data Warehouse Design"
@@ -115,6 +133,15 @@
   title_fr: "Valve Handbook for New Employees"
   authors: "Valve"
   cover: valve-handbook.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: remote
+  year: 2013
+  title_fr: "Remote"
+  title_en: "Remote: Office Not Required"
+  authors: "Jason Fried, David Heinemeier Hansson"
+  cover: remote.jpg
   note_fr: ""
   note_en: ""
 
@@ -140,6 +167,15 @@
   title_fr: "It Doesn't Have to Be Crazy at Work"
   authors: "Jason Fried, David Heinemeier Hansson"
   cover: crazy-at-work.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: en-attendant-les-robots
+  year: 2019
+  title_fr: "En attendant les robots"
+  title_en: "Waiting for Robots"
+  authors: "Antonio A. Casilli"
+  cover: en-attendant-les-robots.jpg
   note_fr: ""
   note_en: ""
 
