@@ -22,8 +22,10 @@
   title_en: "The Art of War"
   authors: "Sun Tzu"
   cover: art-of-war.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Je me rappelle quand on m'a recommandé ce livre. C'était un ancien manager, et je l'avais regardé avec de gros yeux. Il m'a dit : « Tu verras, c'est très intéressant à ouvrir de temps en temps, parce que tu te rends compte qu'il y a des parallèles assez frappants avec ce que l'on vit dans le monde de l'entreprise. »
+  note_en: >-
+    I remember when this book was recommended to me. It was a former manager, and I stared at him wide-eyed. He told me: "You'll see, it's well worth opening now and then, because you realize there are striking parallels with what we live through in the corporate world."
 
 - id: wealth-of-nations
   year: 1776
@@ -49,8 +51,10 @@
   title_en: "The Peter Principle"
   authors: "Laurence J. Peter, Raymond Hull"
   cover: peter-principle.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Le livre en soi est dispensable, mais le principe, lui, est juste brillant. Il dépeint ce qu'on pourrait appeler le plafond de verre, et chacun de nous peut s'y heurter à un moment donné.
+  note_en: >-
+    The book itself is dispensable, but the principle is just brilliant. It depicts what we might call the glass ceiling, and any of us can hit it at some point.
 
 - id: the-goal
   year: 1984
@@ -74,8 +78,10 @@
   title_fr: "The Data Warehouse Toolkit"
   authors: "Ralph Kimball"
   cover: data-warehouse-toolkit.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Comme son nom l'indique, c'est un outil. Mais à l'instar d'une bible, il est précieux, quand on est praticien, de toujours revenir aux basiques, et le Kimball restera quoi qu'il arrive une référence.
+  note_en: >-
+    As the name says, it's a toolkit. But like a bible, it pays, as a practitioner, to keep coming back to the basics, and the Kimball will remain a reference no matter what.
 
 - id: seeing-like-a-state
   year: 1998
@@ -91,8 +97,10 @@
   title_fr: "Souffrance en France"
   authors: "Christophe Dejours"
   cover: souffrance-en-france.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Peut-être l'un des livres qui m'a le plus retourné. Il fait comprendre la mécanique derrière les limites de certains modes de gestion d'entreprise. Un indispensable.
+  note_en: >-
+    Perhaps one of the books that shook me the most. It lays bare the mechanics behind the limits of certain management styles. A must-read.
 
 - id: getting-things-done
   year: 2001
@@ -100,8 +108,10 @@
   title_en: "Getting Things Done"
   authors: "David Allen"
   cover: getting-things-done.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Un livre qui pourrait se résumer en quelques lignes, mais dont les principes ont changé pour toujours ma façon de gérer mon quotidien.
+  note_en: >-
+    A book that could be summed up in a few lines, but whose principles changed forever how I run my days.
 
 - id: wisdom-of-crowds
   year: 2004
@@ -118,16 +128,20 @@
   title_en: "The 4-Hour Workweek"
   authors: "Timothy Ferriss"
   cover: four-hour-workweek.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Un fantasme qui touche au génie. Qui, en lisant ce livre à l'époque, ne s'est pas dit qu'il allait essayer lui aussi de vivre cette semaine de 4 heures ?
+  note_en: >-
+    A fantasy that borders on genius. Who, reading this book back then, didn't tell themselves they would try to live that 4-hour week too?
 
 - id: strengthsfinder
   year: 2007
   title_fr: "StrengthsFinder 2.0"
   authors: "Tom Rath"
   cover: strengthsfinder.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Une boîte à outils simple pour mieux se comprendre.
+  note_en: >-
+    A simple toolbox to understand yourself better.
 
 - id: free
   year: 2009
@@ -135,8 +149,10 @@
   title_en: "Free: The Future of a Radical Price"
   authors: "Chris Anderson"
   cover: free.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Si c'est gratuit, c'est toi le produit.
+  note_en: >-
+    If it's free, you are the product.
 
 - id: liberte-et-cie
   year: 2009
@@ -153,16 +169,20 @@
   title_en: "Employees First, Customers Second"
   authors: "Vineet Nayar"
   cover: employees-first.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Vineet Nayar a pris le temps de comprendre en faisant le tour du monde pour aller voir physiquement l'intégralité de ses employés. Cela restera pour moi une image forte de ce que doivent être l'entrepreneuriat et un leader.
+  note_en: >-
+    Vineet Nayar took the time to understand, travelling around the world to meet every one of his employees in person. To me it remains a powerful image of what entrepreneurship and a leader should be.
 
 - id: rework
   year: 2010
   title_fr: "Rework"
   authors: "Jason Fried, David Heinemeier Hansson"
   cover: rework.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Une claque monumentale. Le titre se suffit à lui-même : réinventer le travail. Un livre qui m'a changé à tout jamais.
+  note_en: >-
+    A monumental slap in the face. The title says it all: rework, reinvent work. A book that changed me for good.
 
 - id: delivering-happiness
   year: 2010
@@ -170,8 +190,10 @@
   title_en: "Delivering Happiness"
   authors: "Tony Hsieh"
   cover: delivering-happiness.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Une utopie ? Je pense que la quasi-totalité de ce que Tony Hsieh a essayé de construire avec Zappos reste valable. Ce livre a été pour moi une grande source d'inspiration sur ce que pourrait être une organisation.
+  note_en: >-
+    A utopia? I believe almost everything Tony Hsieh tried to build with Zappos still holds. This book was a great source of inspiration for what an organization could be.
 
 - id: lean-startup
   year: 2011
@@ -195,16 +217,20 @@
   title_fr: "Agile Data Warehouse Design"
   authors: "Lawrence Corr, Jim Stagnitto"
   cover: agile-data-warehouse-design.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Dans la droite lignée du Kimball, un livre qui ne vous dit pas quoi faire, mais comment le faire.
+  note_en: >-
+    In the direct line of the Kimball, a book that tells you not what to do, but how to do it.
 
 - id: valve-handbook
   year: 2012
   title_fr: "Valve Handbook for New Employees"
   authors: "Valve"
   cover: valve-handbook.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Pas un livre, mais un manifeste, qui donne à voir ce que pourrait être une entreprise.
+  note_en: >-
+    Not a book but a manifesto, showing what a company could be.
 
 - id: remote
   year: 2013
@@ -220,8 +246,10 @@
   title_fr: "Reinventing Organizations"
   authors: "Frédéric Laloux"
   cover: reinventing-organizations.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Quand un ancien de McKinsey se dit qu'il existe sans doute une autre façon de gérer une organisation, cela donne une enquête à travers le monde. Des entreprises qui, sans forcément se connaître, convergent vers un mode de fonctionnement presque identique, où l'humain est au centre.
+  note_en: >-
+    When a former McKinsey consultant suspects there must be another way to run an organization, the result is an investigation across the world. Companies that, without necessarily knowing each other, converge on almost the same way of working, with people at the center.
 
 - id: new-one-minute-manager
   year: 2015
@@ -254,21 +282,27 @@
   title_fr: "Growth Levers and How to Find Them"
   authors: "Matt Lerner"
   cover: growth-levers.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Un ancien de PayPal explique très simplement comment comprendre et trouver les leviers de croissance qui permettent à une entreprise de grandir.
+  note_en: >-
+    A PayPal alumnus explains, very simply, how to understand and find the growth levers that let a company grow.
 
 - id: taylorisme-augmente
   year: 2025
   title_fr: "Un taylorisme augmenté"
   authors: "Juan Sebastián Carbonell"
   cover: taylorisme-augmente.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Un essai majeur sur le néo-taylorisme que l'intelligence artificielle impose au travail, et sur les risques qui vont avec.
+  note_en: >-
+    A major essay on the neo-Taylorism that artificial intelligence imposes on work, and on the risks that come with it.
 
 - id: cetait-ca-ou-mourir
   year: 2026
   title_fr: "C'était ça ou mourir"
   authors: "Thélyson Orélien"
   cover: cetait-ca-ou-mourir.jpg
-  note_fr: ""
-  note_en: ""
+  note_fr: >-
+    Pas un livre de tech, mais sans doute l'incarnation la plus forte d'un basculement : celui d'une littérature initiée par un humain, mais écrite par une IA.
+  note_en: >-
+    Not a tech book, but perhaps the strongest embodiment of a tipping point: literature initiated by a human but written by an AI.
