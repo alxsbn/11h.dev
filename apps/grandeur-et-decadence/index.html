@@ -59,13 +59,33 @@
   .part .sub { font-size: 20px; font-style: italic; color: var(--muted); margin-top: 14px; }
 
   /* Leçons */
-  .lesson { padding: 6vh 0 2vh; scroll-margin-top: 60px; }
+  .lesson { scroll-margin-top: 60px; }
   .lesson .meta { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
   .lesson .meta a { color: var(--muted); text-decoration: none; margin-left: 10px; letter-spacing: .06em; }
   .lesson .meta a:hover { color: var(--accent); }
   .lesson h3 { font-size: clamp(30px, 3.6vw, 42px); line-height: 1.1; margin: 6px 0 18px; }
   .lesson .rule { font-size: 1.08em; }
   .lesson .hist { font-size: 18px; line-height: 1.65; color: var(--muted); border-left: 2px solid var(--line); padding-left: 18px; margin-top: 1em; }
+
+
+  /* Ligne de vie : un fil vertical qui passe derrière les textes et relie les dates */
+  .vie { position: relative; max-width: 1100px; margin: 10vh auto 0; padding: 0 24px 4vh; }
+  .vie::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--accent); opacity: .35; }
+  .vie .intro, .vie .part, .lesson > .prose { position: relative; z-index: 1; background: var(--bg); transition: background-color .3s; }
+  .vie .intro { padding: 28px 24px 12px; }
+  .vie .part { text-align: center; width: fit-content; max-width: 680px; padding: 22px 32px; }
+  .lesson { position: relative; padding: 8vh 0 0; }
+  .lesson .knot { position: absolute; left: 50%; top: 8vh; width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; background: var(--bg); border: 2px solid var(--accent); z-index: 2; }
+  .lesson > .prose { width: min(580px, 55%); max-width: none; margin: 26px 0 0; padding: 22px 28px 20px; }
+  .lesson.r > .prose { margin-left: auto; }
+  @media (max-width: 900px) {
+    .vie { padding: 0 16px 4vh; }
+    .vie::before { left: 24px; }
+    .vie .intro { padding: 20px 0 8px 28px; }
+    .vie .part { text-align: left; margin-left: 28px; padding: 18px 0 18px 12px; }
+    .lesson .knot { left: 24px; }
+    .lesson > .prose, .lesson.r > .prose { width: auto; margin: 22px 0 0 28px; padding: 14px 0 12px 12px; }
+  }
 
   @media (max-width: 900px) {
     .top { padding-top: 10vh; }
@@ -121,7 +141,9 @@
   </div>
 </section>
 
-<div class="prose" style="margin-top: 10vh">
+<div class="vie">
+
+<div class="prose intro">
   <p class="first">Je me souviens encore de ma première journée. Nous étions en plein Covid, place de la Bourse à Paris, dans des bureaux vides, avec toute une histoire à écrire et, personnellement, l'impression d'un grand saut dans l'inconnu. Six ans plus tard, jour pour jour, l'aventure se termine pour moi au moment même où l'entreprise ferme ses portes.</p>
   <p>Il s'est passé énormément de choses dans ce laps de temps, et d'autres sauront mieux que moi raconter cette aventure. J'ai donc préféré en tirer des enseignements, en me demandant ce qui survit à une histoire qui m'est si personnelle. Ce sont des leçons qui pourront passer pour évidentes dans le petit monde des startups, mais qui semblent parfois très lointaines lorsqu'on vit l'aventure de l'intérieur.</p>
   <p>Pour ce faire, j'emprunte à <a href="https://fr.wikipedia.org/wiki/Consid%C3%A9rations_sur_les_causes_de_la_grandeur_des_Romains_et_de_leur_d%C3%A9cadence" target="_blank" rel="noopener">Montesquieu</a> et à <a href="https://fr.wikipedia.org/wiki/Histoire_de_la_d%C3%A9cadence_et_de_la_chute_de_l%27Empire_romain" target="_blank" rel="noopener">Gibbon</a> le parallèle de la grandeur et de la décadence de Rome, car une startup ressemble à un petit empire où tout va très vite. De la république à l'empire, des levées de fonds aux pivots stratégiques, une startup peut, à la manière de Rome, tomber en moins de temps qu'il n'en faut à un historien pour écrire un nouveau chapitre.</p>
@@ -133,7 +155,8 @@
   <p class="sub">De la sécession de la plèbe à l'apogée sous Trajan</p>
 </div>
 
-<section class="lesson reveal" id="tribun" data-year="-494" data-date="494 av. J.-C." data-title="Le tribun de la plèbe" data-chapter="Le tribun de la plèbe">
+<section class="lesson reveal l" id="tribun" data-year="-494" data-date="494 av. J.-C." data-title="Le tribun de la plèbe" data-chapter="Le tribun de la plèbe">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">494 av. J.-C.<a href="#frise">↑ frise</a></p>
     <h3>Le tribun de la plèbe</h3>
@@ -142,7 +165,8 @@
   </div>
 </section>
 
-<section class="lesson reveal" id="corbeau" data-year="-260" data-date="260 av. J.-C." data-title="Le corbeau" data-chapter="Le corbeau">
+<section class="lesson reveal r" id="corbeau" data-year="-260" data-date="260 av. J.-C." data-title="Le corbeau" data-chapter="Le corbeau">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">260 av. J.-C.<a href="#frise">↑ frise</a></p>
     <h3>Le corbeau</h3>
@@ -151,7 +175,8 @@
   </div>
 </section>
 
-<section class="lesson reveal" id="fortuna" data-year="-216" data-date="216 av. J.-C." data-title="Fortuna" data-chapter="Fortuna">
+<section class="lesson reveal l" id="fortuna" data-year="-216" data-date="216 av. J.-C." data-title="Fortuna" data-chapter="Fortuna">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">216 av. J.-C.<a href="#frise">↑ frise</a></p>
     <h3>Fortuna</h3>
@@ -160,7 +185,8 @@
   </div>
 </section>
 
-<section class="lesson reveal" id="actes" data-year="-59" data-date="59 av. J.-C." data-title="Les actes publics" data-chapter="Les actes publics">
+<section class="lesson reveal r" id="actes" data-year="-59" data-date="59 av. J.-C." data-title="Les actes publics" data-chapter="Les actes publics">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">59 av. J.-C.<a href="#frise">↑ frise</a></p>
     <h3>Les actes publics</h3>
@@ -169,7 +195,8 @@
   </div>
 </section>
 
-<section class="lesson reveal" id="rubicon" data-year="-49" data-date="49 av. J.-C." data-title="Le Rubicon" data-chapter="Le Rubicon">
+<section class="lesson reveal l" id="rubicon" data-year="-49" data-date="49 av. J.-C." data-title="Le Rubicon" data-chapter="Le Rubicon">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">49 av. J.-C.<a href="#frise">↑ frise</a></p>
     <h3>Le Rubicon</h3>
@@ -178,7 +205,8 @@
   </div>
 </section>
 
-<section class="lesson reveal" id="augures" data-year="-44" data-date="44 av. J.-C." data-title="Les augures" data-chapter="Les augures">
+<section class="lesson reveal r" id="augures" data-year="-44" data-date="44 av. J.-C." data-title="Les augures" data-chapter="Les augures">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">44 av. J.-C.<a href="#frise">↑ frise</a></p>
     <h3>Les augures</h3>
@@ -187,7 +215,8 @@
   </div>
 </section>
 
-<section class="lesson reveal" id="primes" data-year="6" data-date="6 apr. J.-C." data-title="Les primes des légions" data-chapter="Les primes des légions">
+<section class="lesson reveal l" id="primes" data-year="6" data-date="6 apr. J.-C." data-title="Les primes des légions" data-chapter="Les primes des légions">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">6 apr. J.-C.<a href="#frise">↑ frise</a></p>
     <h3>Les primes des légions</h3>
@@ -196,7 +225,8 @@
   </div>
 </section>
 
-<section class="lesson reveal" id="varus" data-year="9" data-date="9 apr. J.-C." data-title="Le tribut de Varus" data-chapter="Le tribut de Varus">
+<section class="lesson reveal r" id="varus" data-year="9" data-date="9 apr. J.-C." data-title="Le tribut de Varus" data-chapter="Le tribut de Varus">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">9 apr. J.-C.<a href="#frise">↑ frise</a></p>
     <h3>Le tribut de Varus</h3>
@@ -205,7 +235,8 @@
   </div>
 </section>
 
-<section class="lesson reveal" id="res-gestae" data-year="14" data-date="14 apr. J.-C." data-title="Les Res Gestae" data-chapter="Les Res Gestae">
+<section class="lesson reveal l" id="res-gestae" data-year="14" data-date="14 apr. J.-C." data-title="Les Res Gestae" data-chapter="Les Res Gestae">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">14 apr. J.-C.<a href="#frise">↑ frise</a></p>
     <h3>Les Res Gestae</h3>
@@ -214,7 +245,8 @@
   </div>
 </section>
 
-<section class="lesson reveal" id="domus-aurea" data-year="64" data-date="64" data-title="La Domus Aurea" data-chapter="La Domus Aurea">
+<section class="lesson reveal r" id="domus-aurea" data-year="64" data-date="64" data-title="La Domus Aurea" data-chapter="La Domus Aurea">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">64<a href="#frise">↑ frise</a></p>
     <h3>La Domus Aurea</h3>
@@ -223,7 +255,8 @@
   </div>
 </section>
 
-<section class="lesson reveal" id="pain-et-jeux" data-year="107" data-date="107" data-title="Du pain et des jeux" data-chapter="Du pain et des jeux">
+<section class="lesson reveal l" id="pain-et-jeux" data-year="107" data-date="107" data-title="Du pain et des jeux" data-chapter="Du pain et des jeux">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">107<a href="#frise">↑ frise</a></p>
     <h3>Du pain et des jeux</h3>
@@ -238,7 +271,8 @@
   <p class="sub">De l'empire mis aux enchères à la chute de l'Occident</p>
 </div>
 
-<section class="lesson reveal" id="pretoriens" data-year="193" data-date="193" data-title="La garde prétorienne" data-chapter="La garde prétorienne">
+<section class="lesson reveal r" id="pretoriens" data-year="193" data-date="193" data-title="La garde prétorienne" data-chapter="La garde prétorienne">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">193<a href="#frise">↑ frise</a></p>
     <h3>La garde prétorienne</h3>
@@ -247,7 +281,8 @@
   </div>
 </section>
 
-<section class="lesson reveal" id="caracalla" data-year="212" data-date="212" data-title="L'édit de Caracalla" data-chapter="L'édit de Caracalla">
+<section class="lesson reveal l" id="caracalla" data-year="212" data-date="212" data-title="L'édit de Caracalla" data-chapter="L'édit de Caracalla">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">212<a href="#frise">↑ frise</a></p>
     <h3>L'édit de Caracalla</h3>
@@ -256,7 +291,8 @@
   </div>
 </section>
 
-<section class="lesson reveal" id="spqr" data-year="235" data-date="235 à 284" data-title="SPQR" data-chapter="SPQR">
+<section class="lesson reveal r" id="spqr" data-year="235" data-date="235 à 284" data-title="SPQR" data-chapter="SPQR">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">235 à 284<a href="#frise">↑ frise</a></p>
     <h3>SPQR</h3>
@@ -265,7 +301,8 @@
   </div>
 </section>
 
-<section class="lesson reveal" id="limes" data-year="260" data-date="260" data-title="Le limes" data-chapter="Le limes">
+<section class="lesson reveal l" id="limes" data-year="260" data-date="260" data-title="Le limes" data-chapter="Le limes">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">260<a href="#frise">↑ frise</a></p>
     <h3>Le limes</h3>
@@ -274,7 +311,8 @@
   </div>
 </section>
 
-<section class="lesson reveal" id="denier" data-year="266" data-date="Années 260" data-title="Le denier" data-chapter="Le denier">
+<section class="lesson reveal r" id="denier" data-year="266" data-date="Années 260" data-title="Le denier" data-chapter="Le denier">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">Années 260<a href="#frise">↑ frise</a></p>
     <h3>Le denier</h3>
@@ -283,7 +321,8 @@
   </div>
 </section>
 
-<section class="lesson reveal" id="voies-romaines" data-year="476" data-date="476" data-title="Les voies romaines" data-chapter="Les voies romaines">
+<section class="lesson reveal l" id="voies-romaines" data-year="476" data-date="476" data-title="Les voies romaines" data-chapter="Les voies romaines">
+  <span class="knot" aria-hidden="true"></span>
   <div class="prose">
     <p class="meta">476<a href="#frise">↑ frise</a></p>
     <h3>Les voies romaines</h3>
@@ -291,6 +330,8 @@
     <p>J'ai ma part dans cette histoire, comme chacun de ceux qui l'ont vécue. Les routes restent, et ceux qui les ont tracées repartent avec ce qu'ils ont appris.</p>
   </div>
 </section>
+
+</div>
 
 <footer class="end">
   <div class="prose">
