@@ -19,7 +19,7 @@
 
   /* Frise */
   .frise { margin: 7vh 0 0; }
-  .frise .scroller { overflow-x: auto; overflow-y: visible; padding-top: 8px; }
+  .frise .scroller { overflow: visible; }
   .chart { position: relative; height: 400px; min-width: 720px; }
   .chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
   .chart .area { fill: var(--accent); opacity: .14; }
@@ -99,6 +99,7 @@
   @media (max-width: 900px) {
     .top { padding-top: 10vh; }
     .chart { height: 340px; }
+    .frise .scroller { overflow-x: auto; overflow-y: hidden; padding-top: 64px; margin-top: -56px; }
     .chrono { columns: 1; }
     .lesson .hist { font-size: 16px; }
   }
@@ -120,12 +121,12 @@
 
     <figure class="frise" id="frise">
       <div class="scroller">
-        <div class="chart" id="chart" role="img" aria-label="Courbe de la superficie de l'État romain de 509 av. J.-C. à 476, avec les épisodes du texte placés sur la courbe">
+        <div class="chart" id="chart" role="img" aria-label="Courbe schématique de la puissance de Rome de 509 av. J.-C. à 476, avec les épisodes du texte placés sur la courbe">
           <svg id="svg"></svg>
           <div class="tip" id="tip"></div>
         </div>
       </div>
-      <figcaption>Superficie approximative du territoire contrôlé par Rome, en millions de km², d'après les estimations de Rein Taagepera, interpolées entre ses points de mesure. Après le partage de 395, la courbe suit l'Occident seul. Chaque point renvoie à une leçon.</figcaption>
+      <figcaption>Courbe schématique de la puissance de Rome, de la République à la chute de l'Occident. La montée suit les ordres de grandeur de superficie estimés par Rein Taagepera, et le déclin est lissé pour montrer la tendance plutôt que les à-coups. Chaque point renvoie à une leçon.</figcaption>
     </figure>
 
     <ol class="chrono">
@@ -383,7 +384,7 @@ car leurs options ailleurs sont les plus nombreuses.</p>
 
 <footer class="end">
   <div class="prose">
-    <p>La courbe d'ouverture reprend les ordres de grandeur publiés par Rein Taagepera (« Size and Duration of Empires », <em>Social Science History</em>, 1979), interpolés entre ses points de mesure. Les sécessions de la Gaule et de Palmyre, entre 260 et 274, y apparaissent comme un creux, et le partage de 395 comme une chute, puisque la courbe suit ensuite l'Occident seul.</p>
+    <p>La courbe d'ouverture est schématique. Sa montée reprend les ordres de grandeur de superficie publiés par Rein Taagepera (« Size and Duration of Empires », <em>Social Science History</em>, 1979). Après l'apogée de 117, elle lisse le déclin de l'Occident, du creux de la crise du IIIe siècle à la chute de 476, pour en montrer la tendance.</p>
     <p>Écrit en décembre 2026, au moment de quitter une startup après six ans.</p>
   </div>
 </footer>
@@ -391,20 +392,30 @@ car leurs options ailleurs sont les plus nombreuses.</p>
 <script src="/apps/longread/longread.js"></script>
 <script>
 (() => {
-  // Superficie approximative (millions de km²), ordres de grandeur d'après Taagepera, interpolés.
-  const D = [[-509,.01],[-494,.012],[-390,.02],[-338,.05],[-290,.12],[-264,.15],[-241,.2],[-218,.3],[-201,.42],
-    [-146,.8],[-100,1.2],[-50,1.95],[-25,2.75],[14,3.5],[50,3.9],[107,4.6],[117,5],[138,4.75],[200,4.7],[250,4.6],
-    [258,4.4],[262,3],[271,2.3],[274,4.4],[300,4.4],[390,4.4],[395,2.4],[410,2],[439,1.6],[455,1.2],[476,.35]];
+  // Courbe schématique de la puissance de Rome (échelle arbitraire de 0 à 5) : la montée suit les
+  // ordres de grandeur de superficie de Taagepera, le déclin est lissé pour montrer la tendance.
+  const D = [[-509,.02],[-400,.06],[-300,.16],[-250,.26],[-200,.46],[-146,.85],[-100,1.3],[-50,2],[-27,2.6],
+    [14,3.3],[64,3.95],[100,4.6],[117,5],[150,4.85],[193,4.5],[212,4.2],[235,3.75],[255,3.05],[266,2.7],[280,2.75],
+    [295,3.0],[330,3.2],[365,2.95],[395,2.5],[410,2],[440,1.35],[455,1],[476,.4]];
   const X0 = -520, X1 = 490, VMAX = 5.6;
   const ANN = [[-509,'République'],[-27,'Empire'],[117,'Apogée'],[395,'Partage'],[476,'Chute']];
-  const val = yr => {
-    if (yr <= D[0][0]) return D[0][1];
-    for (let i = 1; i < D.length; i++) if (yr <= D[i][0]) {
-      const [a, va] = D[i-1], [b, vb] = D[i];
-      return va + (vb - va) * (yr - a) / (b - a);
+  // Interpolation cubique monotone (Fritsch-Carlson) : une courbe lisse, sans dépassement des points.
+  const val = (() => {
+    const n = D.length, X = D.map(d => d[0]), Y = D.map(d => d[1]), h = [], s = [], m = [];
+    for (let i = 0; i < n - 1; i++) { h[i] = X[i+1] - X[i]; s[i] = (Y[i+1] - Y[i]) / h[i]; }
+    m[0] = s[0]; m[n-1] = s[n-2];
+    for (let i = 1; i < n - 1; i++) {
+      if (s[i-1] * s[i] <= 0) m[i] = 0;
+      else { const w1 = 2 * h[i] + h[i-1], w2 = h[i] + 2 * h[i-1]; m[i] = (w1 + w2) / (w1 / s[i-1] + w2 / s[i]); }
     }
-    return D[D.length-1][1];
-  };
+    return yr => {
+      if (yr <= X[0]) return Y[0];
+      if (yr >= X[n-1]) return Y[n-1];
+      let i = 0; while (yr > X[i+1]) i++;
+      const t = (yr - X[i]) / h[i], t2 = t * t, t3 = t2 * t;
+      return (2*t3 - 3*t2 + 1) * Y[i] + (t3 - 2*t2 + t) * h[i] * m[i] + (-2*t3 + 3*t2) * Y[i+1] + (t3 - t2) * h[i] * m[i+1];
+    };
+  })();
   const chart = document.getElementById('chart'), svg = document.getElementById('svg'), tip = document.getElementById('tip');
   const events = [...document.querySelectorAll('.lesson[data-year]')].map(s => ({
     id: s.id, yr: +s.dataset.year, date: s.dataset.date, title: s.dataset.title
@@ -422,7 +433,6 @@ car leurs options ailleurs sont les plus nombreuses.</p>
 
     for (const v of [1, 2, 3, 4, 5]) {
       el('line', { x1: L, x2: W - R, y1: y(v), y2: y(v), class: 'grid' });
-      el('text', { x: L - 8, y: y(v) + 4, 'text-anchor': 'end', class: 'axis' }).textContent = v;
     }
     for (let t = -500; t <= 400; t += 100) {
       el('text', { x: x(t), y: H - B + 22, 'text-anchor': 'middle', class: 'axis' })
@@ -434,7 +444,8 @@ car leurs options ailleurs sont les plus nombreuses.</p>
       el('line', { x1: x(yr), x2: x(yr), y1: T - 4, y2: H - B, class: 'ann' });
       el('text', { x: x(yr), y: T - 10, 'text-anchor': yr < -400 ? 'start' : (yr > 450 ? 'end' : 'middle'), class: 'annt' }).textContent = label;
     }
-    const pts = D.map(([yr, v]) => `${x(yr).toFixed(1)},${y(v).toFixed(1)}`);
+    const pts = [];
+    for (let yr = D[0][0]; yr <= D[D.length-1][0]; yr += 2) pts.push(`${x(yr).toFixed(1)},${y(val(yr)).toFixed(1)}`);
     el('path', { d: `M${x(D[0][0])},${y(0)} L${pts.join(' L')} L${x(D[D.length-1][0])},${y(0)} Z`, class: 'area' });
     el('path', { d: `M${pts.join(' L')}`, class: 'line' });
     el('line', { x1: L, x2: W - R, y1: y(0), y2: y(0), class: 'grid' });
@@ -452,7 +463,13 @@ car leurs options ailleurs sont les plus nombreuses.</p>
       a.className = 'dot'; a.href = `#${e.id}`;
       a.style.left = `${px}px`; a.style.top = `${py}px`;
       a.setAttribute('aria-label', `${e.title}, ${e.date}`);
-      const show = () => { tip.innerHTML = `<small>${e.date}</small>${e.title}`; tip.style.left = `${px}px`; tip.style.top = `${py}px`; tip.classList.add('on'); };
+      const show = () => {
+        tip.innerHTML = `<small>${e.date}</small>${e.title}`;
+        tip.style.left = `${px}px`; tip.style.top = `${py}px`;
+        const shift = px < 110 ? '-12%' : (px > W - 110 ? '-88%' : '-50%');
+        tip.style.transform = `translate(${shift}, calc(-100% - 14px))`;
+        tip.classList.add('on');
+      };
       const hide = () => tip.classList.remove('on');
       a.addEventListener('mouseenter', show); a.addEventListener('focus', show);
       a.addEventListener('mouseleave', hide); a.addEventListener('blur', hide);
