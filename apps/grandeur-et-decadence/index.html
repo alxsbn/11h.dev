@@ -103,6 +103,15 @@
     .chrono { columns: 1; }
     .lesson .hist { font-size: 16px; }
   }
+  /* Tableau derrière le titre : Thomas Cole, The Consummation of Empire (1836) */
+  #hero { position: relative; }
+  #hero .hero-bg { position: absolute; left: 0; right: 0; top: 0; height: 640px; overflow: hidden; z-index: 0; }
+  #hero .hero-bg img { width: 100%; height: 100%; object-fit: cover; object-position: center 40%; display: block; }
+  #hero .hero-bg::after { content: ""; position: absolute; inset: 0;
+    background: linear-gradient(180deg, rgba(var(--bg-rgb),.30) 0%, rgba(var(--bg-rgb),.62) 38%, rgba(var(--bg-rgb),.9) 70%, rgba(var(--bg-rgb),1) 100%); }
+  #hero .top { position: relative; z-index: 1; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #hero .hero-bg img { filter: brightness(.7) saturate(.9); } }
+  :root[data-theme="dark"] #hero .hero-bg img { filter: brightness(.7) saturate(.9); }
   /* Vignette historique, de l'autre côté de la ligne de vie, centrée en hauteur sur le bloc de texte */
   .lesson .vignette { width: 340px; margin: 26px 0 0 44px; flex: 0 0 auto; }
   .lesson.r .vignette { margin: 26px 44px 0 0; }
@@ -126,6 +135,7 @@
 </header>
 
 <section id="hero" data-chapter="">
+  <div class="hero-bg" aria-hidden="true"><img src="img/hero.jpg" alt=""></div>
   <div class="top">
     <div class="kicker">Grand format</div>
     <h1>Grandeur et décadence.<br>Chronique d'une startup</h1>
@@ -421,7 +431,7 @@ continueront de servir bien des années plus tard.</p>
 <footer class="end">
   <div class="prose">
     <p>La courbe d'ouverture est schématique. Sa montée reprend les ordres de grandeur de superficie publiés par Rein Taagepera (« Size and Duration of Empires », <em>Social Science History</em>, 1979). Après l'apogée de 117, elle lisse le déclin de l'Occident, du creux de la crise du IIIe siècle à la chute de 476, pour en montrer la tendance.</p>
-    <p>Les illustrations sont des gravures et des tableaux du domaine public, issus de Wikimedia Commons.</p>
+    <p>Les illustrations sont des gravures et des tableaux du domaine public, issus de Wikimedia Commons. Le tableau d'ouverture est <em>The Consummation of Empire</em>, de Thomas Cole (1836).</p>
   </div>
 </footer>
 
