@@ -805,6 +805,17 @@ document.addEventListener('DOMContentLoaded', function() {
   justify-content: center;
 }
 
+/* Keep the four nav links on one line on desktop */
+@media (min-width: 601px) {
+  .header-center {
+    flex: 2;
+  }
+
+  .site-nav .trigger {
+    white-space: nowrap;
+  }
+}
+
 .header-right {
   justify-content: flex-end;
 }
@@ -1043,6 +1054,186 @@ document.addEventListener('DOMContentLoaded', function() {
     font-size: 0.75rem;
     padding: 0.2rem 0.4rem;
     margin-right: 0.25rem;
+  }
+}
+
+/* ===== Readings page ===== */
+.readings {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.readings__header {
+  text-align: center;
+  margin-bottom: 2.5rem;
+}
+
+.readings__title {
+  font-size: 2.25rem;
+  margin: 0 0 0.75rem;
+}
+
+.readings .readings__intro {
+  color: var(--color-text-secondary) !important;
+  font-size: 1.125rem;
+  line-height: 1.6;
+  max-width: 34rem;
+  margin: 0 auto;
+}
+
+/* Cover: one 2:3 frame for every book, whatever the source image ratio */
+.book-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  object-fit: cover;
+  border-radius: 2px 4px 4px 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 6px 14px rgba(0, 0, 0, 0.10);
+  background: var(--color-bg-hover);
+}
+
+.book-cover--type {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  box-sizing: border-box;
+  padding: 14% 10% 10%;
+  overflow: hidden;
+  text-align: left;
+  border: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.book-cover__title {
+  font-family: var(--font-serif);
+  font-size: 0.95em;
+  line-height: 1.2;
+}
+
+.book-cover__author {
+  font-family: var(--font-sans);
+  font-size: 0.55em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+/* Wall of covers */
+.readings-wall {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 1.25rem 1rem;
+  padding-bottom: 3rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.readings-wall__item {
+  display: block;
+  font-size: 0.9rem;
+  transition: transform 0.25s ease;
+}
+
+.readings-wall__item:hover {
+  transform: translateY(-4px);
+}
+
+.readings-wall__item .book-cover--type {
+  font-size: 0.72rem;
+}
+
+/* Reading notes: cover and note alternate sides */
+.reading {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  gap: 2rem;
+  align-items: start;
+  padding: 2.5rem 0;
+  border-bottom: 1px solid var(--color-border);
+  scroll-margin-top: 1.5rem;
+}
+
+.reading:last-child {
+  border-bottom: none;
+}
+
+.reading:nth-child(even) {
+  grid-template-columns: 1fr 132px;
+}
+
+.reading:nth-child(even) .reading__cover {
+  order: 2;
+}
+
+.reading__cover .book-cover--type {
+  font-size: 1rem;
+}
+
+.reading:target .book-cover {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 4px;
+}
+
+.readings .reading__meta {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--color-text-secondary) !important;
+  margin: 0 0 0.4rem;
+}
+
+.reading__title {
+  font-size: 1.5rem;
+  margin: 0 0 1rem;
+}
+
+.reading__note {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+}
+
+.reading__note p:last-child {
+  margin-bottom: 0;
+}
+
+.readings .reading__note--pending {
+  font-style: italic;
+  color: var(--color-text-secondary) !important;
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  .readings__title {
+    font-size: 1.75rem;
+  }
+
+  .readings-wall {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem 0.75rem;
+  }
+
+  .readings-wall__item .book-cover--type {
+    font-size: 0.6rem;
+  }
+
+  .reading,
+  .reading:nth-child(even) {
+    grid-template-columns: 88px 1fr;
+    gap: 1.25rem;
+    padding: 2rem 0;
+  }
+
+  .reading:nth-child(even) .reading__cover {
+    order: 0;
+  }
+
+  .reading__cover .book-cover--type {
+    font-size: 0.7rem;
+  }
+
+  .reading__title {
+    font-size: 1.25rem;
   }
 }
 </style>
