@@ -104,13 +104,14 @@
     .lesson .hist { font-size: 16px; }
   }
   /* Vignette historique, décalée de l'autre côté de la ligne de vie */
-  .lesson .vignette { position: absolute; top: calc(8vh + 70px); width: 250px; margin: 0; z-index: 1; }
-  .lesson.l .vignette { left: calc(min(580px, 55%) + 48px); }
-  .lesson.r .vignette { right: calc(min(580px, 55%) + 48px); }
-  .vignette img { display: block; width: 100%; height: auto; padding: 6px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0,0,0,.08); transform: rotate(-1.5deg); }
+  .lesson .vignette { position: absolute; top: calc(8vh + 60px); width: 340px; margin: 0; z-index: 1; }
+  .lesson.l .vignette { left: calc(min(580px, 55%) + 44px); }
+  .lesson.r .vignette { right: calc(min(580px, 55%) + 44px); }
+  .vignette img { display: block; width: 100%; height: 250px; object-fit: cover; padding: 6px; background: var(--paper); border: 1px solid var(--line); box-shadow: 0 6px 18px rgba(0,0,0,.08); transform: rotate(-1.5deg); }
+  .vignette.contain img { object-fit: contain; }
   .lesson.r .vignette img { transform: rotate(1.5deg); }
-  .vignette figcaption { margin-top: 10px; font-size: .78em; line-height: 1.45; font-style: italic; color: var(--muted); }
-  @media (max-width: 900px) { .lesson .vignette { position: static; width: min(260px, 70%); margin: 18px 0 0 28px; } }
+  @media (max-width: 1100px) { .lesson .vignette { width: 260px; } .vignette img { height: 200px; } }
+  @media (max-width: 900px) { .lesson .vignette { position: static; width: min(340px, 80%); margin: 20px 0 0 28px; } .vignette img { height: 220px; } }
 </style>
 </head>
 <body>
@@ -183,8 +184,7 @@ s'exécute mieux qu'une décision subie.</p>
     <p class="hist">En 494 av. J.-C., la plèbe quitte Rome pour le mont Sacré et pose une condition à son retour, des tribuns capables d'opposer leur veto au Sénat.</p>
   </div>
   <figure class="vignette">
-    <img src="img/secessio-plebis.jpg" alt="Gravure : la plèbe romaine rassemblée sur le mont Sacré, hors de la ville" width="600" height="392" loading="lazy">
-    <figcaption>La sécession de la plèbe au mont Sacré, gravure de B. Barloccini, 1849.</figcaption>
+    <img src="img/tribun.jpg" alt="Gravure : la plèbe romaine rassemblée sur le mont Sacré, hors de la ville (B. Barloccini, 1849)" loading="lazy">
   </figure>
 </section>
 
@@ -198,6 +198,9 @@ s'exécute mieux qu'une décision subie.</p>
 à sa taille et à ses forces.</p>
     <p class="hist">Rome copie une galère carthaginoise échouée pour bâtir sa première flotte, puis lui ajoute le <em>corvus</em>, une passerelle d'abordage qui change le combat naval en combat d'infanterie, le terrain de prédilection de ses légions, et bat Carthage à Mylae en 260 av. J.-C.</p>
   </div>
+  <figure class="vignette">
+    <img src="img/corbeau.jpg" alt="Gravure : légionnaires romains montant à l'abordage d'une galère carthaginoise (1883)" loading="lazy">
+  </figure>
 </section>
 
 <section class="lesson reveal l" id="fortuna" data-year="-216" data-date="216 av. J.-C." data-title="Fortuna" data-chapter="Fortuna">
@@ -210,6 +213,9 @@ et tout l'art consiste à transformer<br>
 un coup de chance en acquis durable.</p>
     <p class="hist">Rome a survécu à Cannes grâce à l'hésitation d'Hannibal, resté loin de ses murs, puis a profité du répit pour lever de nouvelles légions et porter la guerre en Afrique, où Scipion renversa l'histoire à Zama en 202 av. J.-C.</p>
   </div>
+  <figure class="vignette">
+    <img src="img/fortuna.jpg" alt="Gravure : Scipion et Hannibal s'affrontent à Zama, éléphants au premier plan (Cornelis Cort, 1567)" loading="lazy">
+  </figure>
 </section>
 
 <section class="lesson reveal r" id="actes" data-year="-59" data-date="59 av. J.-C." data-title="Les actes publics" data-chapter="Les actes publics">
@@ -221,6 +227,9 @@ un coup de chance en acquis durable.</p>
 et sera source d'échecs répétés.</p>
     <p class="hist">César fait afficher chaque jour au Forum les actes du Sénat. Auguste en interdit la publication, au moment même où le pouvoir se concentre entre ses mains.</p>
   </div>
+  <figure class="vignette">
+    <img src="img/actes.jpg" alt="Gravure : le Forum romain en ruines, dit Campo Vaccino (Piranesi, XVIIIe siècle)" loading="lazy">
+  </figure>
 </section>
 
 <section class="lesson reveal l" id="rubicon" data-year="-49" data-date="49 av. J.-C." data-title="Le Rubicon" data-chapter="Le Rubicon">
@@ -232,6 +241,9 @@ et sera source d'échecs répétés.</p>
 l'emporte toujours sur une demi-mesure.</p>
     <p class="hist">César franchit le Rubicon en 49 av. J.-C., et Hadrien, un siècle et demi plus tard, abandonne les conquêtes de Trajan pour bâtir un mur. Les deux choix s'opposent en tout, mais chacun engage l'empire dans une direction claire.</p>
   </div>
+  <figure class="vignette">
+    <img src="img/rubicon.jpg" alt="Illustration : César à cheval franchissant le Rubicon à la tête de ses troupes" loading="lazy">
+  </figure>
 </section>
 
 <section class="lesson reveal r" id="augures" data-year="-44" data-date="44 av. J.-C." data-title="Les augures" data-chapter="Les augures">
@@ -244,6 +256,9 @@ mais donnent le courage d'agir,<br>
 à condition de s'en accommoder.</p>
     <p class="hist">Superstitieux, les généraux romains consultaient les poulets sacrés avant la bataille, et le présage était bon s'ils mangeaient de bon appétit. Malins, les gardiens affamaient les pauvres bêtes avant l'épreuve pour toujours s'assurer du résultat.</p>
   </div>
+  <figure class="vignette">
+    <img src="img/augures.jpg" alt="Gravure : le consul Claudius Pulcher fait jeter les poulets sacrés à la mer avant Drépane" loading="lazy">
+  </figure>
 </section>
 
 <section class="lesson reveal l" id="primes" data-year="6" data-date="6 apr. J.-C." data-title="Les primes des légions" data-chapter="Les primes des légions">
@@ -256,6 +271,9 @@ tous tirent dans le même sens,<br>
 sinon les efforts se dispersent.</p>
     <p class="hist">À la fin de la République, les soldats suivaient le général qui leur promettait des terres, et Rome a payé cette loyauté par des guerres civiles. Auguste a fait de la prime des vétérans une règle inscrite dans le marbre et financée d'avance, et s'est assuré pour longtemps la loyauté de l'armée.</p>
   </div>
+  <figure class="vignette">
+    <img src="img/primes.jpg" alt="Gravure : une légion romaine en marche, enseignes levées (Marco Dente, vers 1520)" loading="lazy">
+  </figure>
 </section>
 
 <section class="lesson reveal r" id="varus" data-year="9" data-date="9 apr. J.-C." data-title="Le tribut de Varus" data-chapter="Le tribut de Varus">
@@ -268,6 +286,9 @@ vers la satisfaction client.<br>
 Les revenus suivront.</p>
     <p class="hist">Varus gouvernait la Germanie comme une province soumise, rassuré par un tribut régulier, jusqu'à la disparition de trois légions à Teutobourg en l'an 9. Le tribut mesurait les prélèvements de Rome, et rien des sentiments des Germains à son égard.</p>
   </div>
+  <figure class="vignette">
+    <img src="img/varus.jpg" alt="Tableau : la bataille de Teutobourg, les Germains submergent les légions (Otto Albert Koch, 1909)" loading="lazy">
+  </figure>
 </section>
 
 <section class="lesson reveal l" id="domus-aurea" data-year="64" data-date="64" data-title="La Domus Aurea" data-chapter="La Domus Aurea">
@@ -279,6 +300,9 @@ Les revenus suivront.</p>
 rapproche d'autant de la zone de risque.</p>
     <p class="hist">Après l'incendie de 64, Néron bâtit au cœur de Rome un palais couvert d'or. Un an après sa mort, Vespasien trouve les caisses vides et va jusqu'à taxer les latrines publiques pour les remplir.</p>
   </div>
+  <figure class="vignette">
+    <img src="img/domus-aurea.jpg" alt="Tableau : Rome en flammes sous un pont et des temples (Hubert Robert, 1785)" loading="lazy">
+  </figure>
 </section>
 
 <section class="lesson reveal r" id="triomphe-domitien" data-year="83" data-date="83" data-title="Le triomphe de Domitien" data-chapter="Le triomphe de Domitien">
@@ -290,6 +314,9 @@ rapproche d'autant de la zone de risque.</p>
 reste celle vécue de l'intérieur.</p>
     <p class="hist">En 83, Domitien célèbre un triomphe sur les Germains sans victoire décisive et fait déguiser des esclaves achetés en prisonniers. Rome s'en moque, et Tacite parle d'un faux triomphe.</p>
   </div>
+  <figure class="vignette">
+    <img src="img/triomphe-domitien.jpg" alt="Tableau : la famille flavienne descend les marches lors du triomphe (Lawrence Alma-Tadema, 1885)" loading="lazy">
+  </figure>
 </section>
 
 <section class="lesson reveal l" id="pain-et-jeux" data-year="107" data-date="107" data-title="Du pain et des jeux" data-chapter="Du pain et des jeux">
@@ -301,6 +328,9 @@ reste celle vécue de l'intérieur.</p>
 jamais dans les célébrations.</p>
     <p class="hist">Juvénal reprochait aux Romains de réclamer seulement du pain et des jeux. Trajan offrit cent vingt-trois jours de spectacles pour fêter la conquête de la Dacie, ce qui en disait long sur sa générosité, mais rien sur l'état réel de l'empire.</p>
   </div>
+  <figure class="vignette">
+    <img src="img/pain-et-jeux.jpg" alt="Tableau : un gladiateur vainqueur attend le verdict de la foule du Colisée (Jean-Léon Gérôme, 1872)" loading="lazy">
+  </figure>
 </section>
 
 <div class="part" data-chapter="Décadence">
@@ -318,6 +348,9 @@ jamais dans les célébrations.</p>
 le pouvoir de décision se garde.</p>
     <p class="hist">En 193, les prétoriens assassinent Pertinax et mettent l'empire aux enchères.</p>
   </div>
+  <figure class="vignette">
+    <img src="img/pretoriens.jpg" alt="Tableau : les prétoriens découvrent Claude caché derrière un rideau et le proclament empereur (Lawrence Alma-Tadema, 1871)" loading="lazy">
+  </figure>
 </section>
 
 <section class="lesson reveal l" id="caracalla" data-year="212" data-date="212" data-title="L'édit de Caracalla" data-chapter="L'édit de Caracalla">
@@ -329,6 +362,9 @@ le pouvoir de décision se garde.</p>
 et non grossir les rangs.</p>
     <p class="hist">La citoyenneté romaine se gagnait par vingt-cinq ans de service. En 212, Caracalla l'accorde à presque tous les hommes libres dans le but d'élargir l'impôt, et le titre cesse de distinguer qui que ce soit.</p>
   </div>
+  <figure class="vignette">
+    <img src="img/caracalla.jpg" alt="Tableau : Caracalla et Geta assistent aux jeux dans un amphithéâtre fleuri (Lawrence Alma-Tadema, 1907)" loading="lazy">
+  </figure>
 </section>
 
 <section class="lesson reveal r" id="spqr" data-year="235" data-date="235 à 284" data-title="SPQR" data-chapter="SPQR">
@@ -340,6 +376,9 @@ et non grossir les rangs.</p>
 et chacun sait alors pourquoi il avance.</p>
     <p class="hist">Quatre lettres, <em>Senatus Populusque Romanus</em>, figuraient sur les enseignes des légions et sur les monnaies, et chaque soldat savait au nom de qui il se battait. Pendant la crise du IIIe siècle, chaque empereur proclamé par ses troupes apportait sa propre promesse, et l'empire s'est fragmenté.</p>
   </div>
+  <figure class="vignette contain">
+    <img src="img/spqr.jpg" alt="Gravure : un porte-enseigne romain tenant son étendard (Anthony Rich, 1849)" loading="lazy">
+  </figure>
 </section>
 
 <section class="lesson reveal l" id="denier" data-year="266" data-date="Années 260" data-title="Le denier" data-chapter="Le denier">
@@ -351,6 +390,9 @@ et chacun sait alors pourquoi il avance.</p>
 mais peut se perdre très rapidement.</p>
     <p class="hist">Pour payer ses armées, Rome réduit peu à peu l'argent contenu dans le denier, jusqu'à quelques pour cent à peine.</p>
   </div>
+  <figure class="vignette">
+    <img src="img/denier.jpg" alt="Photographie : un denier d'argent de l'an 235 à l'effigie de Sévère Alexandre" loading="lazy">
+  </figure>
 </section>
 
 <section class="lesson reveal r" id="voies-romaines" data-year="476" data-date="476" data-title="Les voies romaines" data-chapter="Les voies romaines">
@@ -366,6 +408,9 @@ qui ont pris part à cette épopée<br>
 continueront de servir bien des années plus tard.</p>
     <p>J'ai ma part dans cette histoire, comme chacun de ceux qui l'ont vécue, et j'en repars riche du chemin parcouru.</p>
   </div>
+  <figure class="vignette">
+    <img src="img/voies-romaines.jpg" alt="Gravure : le pavage et les bordures de la voie Appienne (Piranesi, 1764)" loading="lazy">
+  </figure>
 </section>
 
 </div>
@@ -373,6 +418,7 @@ continueront de servir bien des années plus tard.</p>
 <footer class="end">
   <div class="prose">
     <p>La courbe d'ouverture est schématique. Sa montée reprend les ordres de grandeur de superficie publiés par Rein Taagepera (« Size and Duration of Empires », <em>Social Science History</em>, 1979). Après l'apogée de 117, elle lisse le déclin de l'Occident, du creux de la crise du IIIe siècle à la chute de 476, pour en montrer la tendance.</p>
+    <p>Les illustrations sont des gravures, des tableaux et une monnaie du domaine public, issus de Wikimedia Commons.</p>
   </div>
 </footer>
 
