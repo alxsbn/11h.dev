@@ -1,0 +1,13 @@
+{%- comment -%}
+  One book cover, 2:3. Uses the image when `book.cover` is set, otherwise
+  draws a typographic cover from the title, authors, tint and ink.
+  Params: book, title.
+{%- endcomment -%}
+{%- if include.book.cover != "" and include.book.cover -%}
+<img class="book-cover" src="{{ '/assets/images/readings/' | append: include.book.cover | relative_url }}" alt="{{ include.title | escape }}" loading="lazy">
+{%- else -%}
+<div class="book-cover book-cover--type" role="img" aria-label="{{ include.title | escape }}" style="background: {{ include.book.tint | default: '#3a3a3a' }}; color: {{ include.book.ink | default: '#faf9f6' }};">
+  <span class="book-cover__title">{{ include.title }}</span>
+  <span class="book-cover__author">{{ include.book.authors }}</span>
+</div>
+{%- endif -%}

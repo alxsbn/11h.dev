@@ -3,6 +3,11 @@ fr:
   home: "Notes"
   works: "Travaux"
   works_slug: "travaux"
+  readings: "Lectures"
+  readings_slug: "lectures"
+  readings_title: "Quelques lectures inspirantes"
+  readings_intro: "Les livres qui ont façonné ma façon de voir le travail, les organisations et la data. Du plus ancien au plus récent."
+  readings_pending: "Note de lecture à venir."
   about: "À propos"
   # Works
   works_intro: "Talks, grands formats et applications, en marge des notes."
@@ -39,6 +44,11 @@ en:
   home: "Notes"
   works: "Work"
   works_slug: "work"
+  readings: "Readings"
+  readings_slug: "readings"
+  readings_title: "A few inspiring reads"
+  readings_intro: "Books that shaped how I see work, organizations and data. Oldest first."
+  readings_pending: "Reading note coming soon."
   about: "About"
   # Works
   works_intro: "Talks, long reads and apps, alongside the notes."

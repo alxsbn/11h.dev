@@ -1,0 +1,54 @@
+---
+layout: default
+---
+{%- assign page_lang = page.lang | default: site.default_lang -%}
+{%- assign t = site.data.translations[page_lang] -%}
+{%- assign books = site.data.readings -%}
+{%- comment -%}
+  Readings page. Books come from _data/readings.yml, in file order (oldest
+  first). The page opens on a wall of covers; each cover links to its reading
+  note below, where cover and note alternate sides.
+{%- endcomment -%}
+
+<div class="readings">
+  <header class="readings__header">
+    <h1 class="readings__title">{{ t.readings_title }}</h1>
+    <p class="readings__intro">{{ t.readings_intro }}</p>
+  </header>
+
+  <nav class="readings-wall" aria-label="{{ t.readings }}">
+    {%- for book in books -%}
+    {%- assign title = book.title_fr -%}
+    {%- if page_lang == "en" and book.title_en -%}{%- assign title = book.title_en -%}{%- endif -%}
+    <a class="readings-wall__item" href="#{{ book.id }}" title="{{ title | escape }}, {{ book.authors | escape }}">
+      {%- include reading-cover.html book=book title=title -%}
+    </a>
+    {%- endfor -%}
+  </nav>
+
+  <div class="readings-list">
+    {%- for book in books -%}
+    {%- assign title = book.title_fr -%}
+    {%- if page_lang == "en" and book.title_en -%}{%- assign title = book.title_en -%}{%- endif -%}
+    {%- assign note = book.note_fr -%}
+    {%- if page_lang == "en" -%}{%- assign note = book.note_en -%}{%- endif -%}
+    {%- assign year_label = book.year -%}
+    {%- if page_lang == "en" and book.year_label_en -%}{%- assign year_label = book.year_label_en -%}{%- endif -%}
+    {%- if page_lang == "fr" and book.year_label_fr -%}{%- assign year_label = book.year_label_fr -%}{%- endif -%}
+    <article class="reading" id="{{ book.id }}">
+      <div class="reading__cover">
+        {%- include reading-cover.html book=book title=title -%}
+      </div>
+      <div class="reading__body">
+        <p class="reading__meta">{{ year_label }} · {{ book.authors }}</p>
+        <h2 class="reading__title">{{ title }}</h2>
+        {%- if note != "" and note -%}
+        <div class="reading__note">{{ note | markdownify }}</div>
+        {%- else -%}
+        <p class="reading__note reading__note--pending">{{ t.readings_pending }}</p>
+        {%- endif -%}
+      </div>
+    </article>
+    {%- endfor -%}
+  </div>
+</div>

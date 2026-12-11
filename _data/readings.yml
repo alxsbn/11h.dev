@@ -1,0 +1,166 @@
+# Readings: the books shown on /fr/lectures/ and /en/readings/.
+#
+# Order matters: the page lists books in the order of this file, oldest first.
+# Insert a new book at its place in time.
+#
+# Fields
+#   id        anchor slug, also the cover file name stem
+#   year      original publication year (sort key, shown when no year_label)
+#   year_label_fr / year_label_en   optional text shown instead of the year
+#   title_fr / title_en             title per language (title_en falls back to title_fr)
+#   authors   display string
+#   cover     file in /assets/images/readings/ ; leave empty for a typographic cover
+#   tint      background of the typographic cover when there is no image
+#   ink       text colour of the typographic cover (default: cream)
+#   note_fr / note_en               reading note (Markdown); empty shows a placeholder
+
+- id: art-of-war
+  year: -500
+  year_label_fr: "Ve siècle av. J.-C."
+  year_label_en: "5th century BC"
+  title_fr: "L'Art de la guerre"
+  title_en: "The Art of War"
+  authors: "Sun Tzu"
+  cover: ""
+  tint: "#8c2f27"
+  note_fr: ""
+  note_en: ""
+
+- id: peter-principle
+  year: 1969
+  title_fr: "Le Principe de Peter"
+  title_en: "The Peter Principle"
+  authors: "Laurence J. Peter, Raymond Hull"
+  cover: peter-principle.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: data-warehouse-toolkit
+  year: 1996
+  title_fr: "The Data Warehouse Toolkit"
+  authors: "Ralph Kimball"
+  cover: data-warehouse-toolkit.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: souffrance-en-france
+  year: 1998
+  title_fr: "Souffrance en France"
+  authors: "Christophe Dejours"
+  cover: souffrance-en-france.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: four-hour-workweek
+  year: 2007
+  title_fr: "La Semaine de 4 heures"
+  title_en: "The 4-Hour Workweek"
+  authors: "Timothy Ferriss"
+  cover: four-hour-workweek.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: strengthsfinder
+  year: 2007
+  title_fr: "StrengthsFinder 2.0"
+  authors: "Tom Rath"
+  cover: strengthsfinder.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: free
+  year: 2009
+  title_fr: "Free ! Entrez dans l'économie du gratuit"
+  title_en: "Free: The Future of a Radical Price"
+  authors: "Chris Anderson"
+  cover: free.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: employees-first
+  year: 2010
+  title_fr: "Les Employés d'abord, les clients ensuite"
+  title_en: "Employees First, Customers Second"
+  authors: "Vineet Nayar"
+  cover: employees-first.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: rework
+  year: 2010
+  title_fr: "Rework"
+  authors: "Jason Fried, David Heinemeier Hansson"
+  cover: rework.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: delivering-happiness
+  year: 2010
+  title_fr: "L'Entreprise du bonheur"
+  title_en: "Delivering Happiness"
+  authors: "Tony Hsieh"
+  cover: delivering-happiness.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: agile-data-warehouse-design
+  year: 2011
+  title_fr: "Agile Data Warehouse Design"
+  authors: "Lawrence Corr, Jim Stagnitto"
+  cover: ""
+  tint: "#2f5d62"
+  note_fr: ""
+  note_en: ""
+
+- id: valve-handbook
+  year: 2012
+  title_fr: "Valve Handbook for New Employees"
+  authors: "Valve"
+  cover: ""
+  tint: "#f4f1ea"
+  ink: "#1a1a1a"
+  note_fr: ""
+  note_en: ""
+
+- id: reinventing-organizations
+  year: 2014
+  title_fr: "Reinventing Organizations"
+  authors: "Frédéric Laloux"
+  cover: reinventing-organizations.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: new-one-minute-manager
+  year: 2015
+  title_fr: "Le Nouveau Manager minute"
+  title_en: "The New One Minute Manager"
+  authors: "Ken Blanchard, Spencer Johnson"
+  cover: new-one-minute-manager.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: crazy-at-work
+  year: 2018
+  title_fr: "It Doesn't Have to Be Crazy at Work"
+  authors: "Jason Fried, David Heinemeier Hansson"
+  cover: crazy-at-work.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: growth-levers
+  year: 2023
+  title_fr: "Growth Levers and How to Find Them"
+  authors: "Matt Lerner"
+  cover: ""
+  tint: "#d9a43b"
+  ink: "#1a1a1a"
+  note_fr: ""
+  note_en: ""
+
+- id: taylorisme-augmente
+  year: 2025
+  title_fr: "Un taylorisme augmenté"
+  authors: "Juan Sebastián Carbonell"
+  cover: taylorisme-augmente.jpg
+  note_fr: ""
+  note_en: ""
