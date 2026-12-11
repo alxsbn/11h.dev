@@ -1,0 +1,183 @@
+{
+ "a9059dc": "Rise and Fall. Chronicle of a Startup",
+ "a50b710": "<span class=\"t\">Rise and Fall. Chronicle of a Startup</span>\n<span class=\"c\" id=\"barChapter\"></span>\n<span class=\"p\" id=\"barProgress\"></span>",
+ "4b8e21a": "Long read",
+ "e8913be": "Rise and Fall.<br/>Chronicle of a Startup",
+ "7e67f26": "Lessons from my own experience. Six years in a startup, from hypergrowth to liquidation, read in the light of the rise and fall of Rome.",
+ "5fd32c4": "A schematic curve of Rome's power, from the Republic to the fall of the West. The rise follows the orders of magnitude of territory estimated by Rein Taagepera, and the decline is smoothed to show the trend rather than the jolts. Each dot leads to a lesson.",
+ "29e7be1": "<span class=\"d\">494 BC</span><a href=\"#tribun\">The tribune of the plebs</a>",
+ "83a6751": "<span class=\"d\">260 BC</span><a href=\"#corbeau\">The corvus</a>",
+ "4b275af": "<span class=\"d\">216 BC</span><a href=\"#fortuna\">Fortuna</a>",
+ "3c8c5dc": "<span class=\"d\">59 BC</span><a href=\"#actes\">The public records</a>",
+ "f4447be": "<span class=\"d\">49 BC</span><a href=\"#rubicon\">The Rubicon</a>",
+ "02a9ae0": "<span class=\"d\">44 BC</span><a href=\"#augures\">The augurs</a>",
+ "0689945": "<span class=\"d\">AD 6</span><a href=\"#primes\">The legions' bonus</a>",
+ "7073a49": "<span class=\"d\">AD 9</span><a href=\"#varus\">Varus's tribute</a>",
+ "cc5c271": "<span class=\"d\">64</span><a href=\"#domus-aurea\">The Domus Aurea</a>",
+ "7a596bf": "<span class=\"d\">83</span><a href=\"#triomphe-domitien\">Domitian's triumph</a>",
+ "ffe3434": "<span class=\"d\">107</span><a href=\"#pain-et-jeux\">Bread and circuses</a>",
+ "43342a4": "<span class=\"d\">193</span><a href=\"#pretoriens\">The Praetorian Guard</a>",
+ "190d49e": "<span class=\"d\">212</span><a href=\"#caracalla\">Caracalla's edict</a>",
+ "f8832bd": "<span class=\"d\">235 to 284</span><a href=\"#spqr\">SPQR</a>",
+ "4049f58": "<span class=\"d\">The 260s</span><a href=\"#denier\">The denarius</a>",
+ "bb994b2": "<span class=\"d\">476</span><a href=\"#voies-romaines\">The Roman roads</a>",
+ "481784b": "I still remember my first day. We were in the middle of Covid, on the Place de la Bourse in Paris, in empty offices, with a whole story to write and, for my part, the feeling of a great leap into the unknown. Six years later, to the day, the adventure ends for me at the very moment the company closes its doors.",
+ "4585bbc": "A great deal happened over those years, and others will tell this adventure better than I can. So I chose to draw a few lessons from it, asking myself what survives such a personal story. These lessons may sound obvious, yet they can feel very distant when you live the adventure from the inside.",
+ "658add8": "To do so, I borrow from <a href=\"https://en.wikipedia.org/wiki/Considerations_on_the_Causes_of_the_Greatness_of_the_Romans_and_their_Decline\" rel=\"noopener\" target=\"_blank\">Montesquieu</a> and <a href=\"https://en.wikipedia.org/wiki/The_History_of_the_Decline_and_Fall_of_the_Roman_Empire\" rel=\"noopener\" target=\"_blank\">Gibbon</a> the parallel of Rome's rise and fall, because a startup is like a small world where everything moves very fast. From republic to empire, from fundraising rounds to strategic pivots, a startup can, like Rome, fall in less time than a historian needs to write a new chapter.",
+ "25195de": "Part I",
+ "e417fbb": "Rise",
+ "41c3d1c": "From the secession of the plebs to the peak under Trajan",
+ "95f14a6": "The tribune of the plebs",
+ "47cf156": "Everyone's buy-in is won through transparency,<br/>\nbecause a decision people can challenge<br/>\nis carried out better than one they endure.",
+ "d971aff": "In 494 BC, the plebs leave Rome for the Sacred Mount and set one condition for their return, tribunes able to veto the Senate.",
+ "d0052ef": "The corvus",
+ "84b9fdc": "Drawing on others is healthy,<br/>\nas long as each borrowing is adapted<br/>\nto your own size and strengths.",
+ "cbc683f": "Rome copies a stranded Carthaginian galley to build its first fleet, then adds the <em>corvus</em>, a boarding bridge that turns naval combat into infantry combat, where its legions excel, and defeats Carthage at Mylae in 260 BC.",
+ "ee6b121": "Fortuna",
+ "0908d81": "Luck is part of the process,<br/>\nand the whole art lies in turning<br/>\na stroke of luck into a lasting gain.",
+ "3617ec4": "Rome survived Cannae thanks to Hannibal's hesitation, as he kept away from its walls, then used the respite to raise new legions and carry the war to Africa, where Scipio turned history around at Zama in 202 BC.",
+ "2b32765": "The public records",
+ "635df0f": "A decision that is not written down cannot be challenged<br/>\nand will lead to repeated failures.",
+ "779466c": "Caesar has the Senate's proceedings posted every day in the Forum. Augustus bans their publication, just as power concentrates in his hands.",
+ "02a984f": "The Rubicon",
+ "39ca111": "A risk taken all the way<br/>\nalways beats a half-measure.",
+ "f1d71c9": "Caesar crosses the Rubicon in 49 BC, and Hadrian, a century and a half later, gives up Trajan's conquests to build a wall. The two choices are opposite in every way, yet each sets the empire on a clear course.",
+ "b8f6dc5": "The augurs",
+ "5bdefc2": "Data does not replace intuition,<br/>\nbut it gives you the courage to act,<br/>\nprovided you accept what it tells you.",
+ "cc0674f": "Superstitious, Roman generals consulted the sacred chickens before battle, and the omen was good if the birds ate heartily. Cunning, the keepers starved the poor creatures before the test to be sure of the result.",
+ "371b592": "The legions' bonus",
+ "6a09fb6": "When everyone gains from the company's success,<br/>\neveryone pulls in the same direction,<br/>\notherwise efforts scatter.",
+ "7e4db20": "At the end of the Republic, soldiers followed the general who promised them land, and Rome paid for that loyalty with civil wars. Augustus made the veterans' bonus a rule set in stone and funded in advance, and secured the army's loyalty for a long time.",
+ "300cc51": "Varus's tribute",
+ "43231ad": "Point your compass<br/>\ntoward customer satisfaction.<br/>\nRevenue will follow.",
+ "24d683f": "Varus ruled Germania like a subdued province, reassured by a steady tribute, until three legions vanished in the Teutoburg Forest in AD 9. The tribute measured what Rome took, and nothing of what the Germans felt toward it.",
+ "85b8748": "The Domus Aurea",
+ "a789ee9": "Burning your cash faster<br/>\nbrings you that much closer to the danger zone.",
+ "2531fbc": "After the fire of 64, Nero builds a palace covered in gold in the heart of Rome. A year after his death, Vespasian finds the treasury empty and goes as far as taxing the public latrines to refill it.",
+ "1f35465": "Domitian's triumph",
+ "6abd3fb": "The best story to tell<br/>\nis the one lived from the inside.",
+ "3fdeb6f": "In 83, Domitian celebrates a triumph over the Germans without a decisive victory and has purchased slaves dressed up as prisoners. Rome mocks him, and Tacitus calls it a false triumph.",
+ "c183c65": "Bread and circuses",
+ "7a0ea75": "A culture shows in its decisions,<br/>\nnever in its celebrations.",
+ "3f04f54": "Juvenal reproached the Romans for asking only for bread and circuses. Trajan offered a hundred and twenty-three days of games to celebrate the conquest of Dacia, which said a great deal about his generosity, but nothing about the true state of the empire.",
+ "122f8f7": "Part II",
+ "469b5f1": "Fall",
+ "51bbdfa": "From the empire sold at auction to the fall of the West",
+ "c640631": "The Praetorian Guard",
+ "5d9e830": "Capital can be shared,<br/>\ndecision-making power is kept.",
+ "7992d18": "In 193, the Praetorians murder Pertinax and put the empire up for auction.",
+ "f42aecb": "Caracalla's edict",
+ "7fb4dfe": "Every hire should help the company grow,<br/>\nnot just swell the ranks.",
+ "0ffdcbe": "Roman citizenship was earned through twenty-five years of service. In 212, Caracalla grants it to almost every free man in order to widen the tax base, and the title stops setting anyone apart.",
+ "8b8fd55": "SPQR",
+ "f3741a9": "A clear mission fits in one sentence,<br/>\nand then everyone knows why they move forward.",
+ "605455f": "Four letters, <em>Senatus Populusque Romanus</em>, appeared on the legions' standards and on coins, and every soldier knew in whose name he fought. During the crisis of the third century, each emperor proclaimed by his troops brought his own promise, and the empire splintered.",
+ "e7c84a0": "The denarius",
+ "c8c80d0": "Trust builds slowly,<br/>\nbut can be lost very quickly.",
+ "fed32de": "To pay its armies, Rome gradually reduces the silver in the denarius, down to barely a few percent.",
+ "5664efd": "The Roman roads",
+ "c57f974": "The Western Empire falls in 476, but its eighty thousand kilometers of paved roads are still in use two thousand years later.",
+ "8b1d660": "Just like Rome,<br/>\na startup remains a collective work,<br/>\nand the traces left by those<br/>\nwho took part in this epic<br/>\nwill keep serving for many years to come.",
+ "bb6b5a1": "I have my share in this story, like everyone who lived it, and I leave it richer for the road traveled.",
+ "1276f33": "The opening curve is schematic. Its rise follows the orders of magnitude of territory published by Rein Taagepera (“Size and Duration of Empires”, <em>Social Science History</em>, 1979). After the peak of 117, it smooths the decline of the West, from the trough of the third-century crisis to the fall of 476, to show the trend.",
+ "dbc3843": "The illustrations are public domain engravings and paintings from Wikimedia Commons. The opening painting is <em>The Consummation of Empire</em> by Thomas Cole (1836).",
+ "445106d": "Schematic curve of Rome's power from 509 BC to 476, with the episodes of the text placed on the curve",
+ "738c2f2": "Painting: the Roman Senate in session, senators in togas on the benches (Cesare Maccari, 1889)",
+ "f6f6952": "Engraving: Roman legionaries boarding a Carthaginian galley (1883)",
+ "77bbb83": "Painting: the death of the consul Paulus Aemilius at the battle of Cannae (John Trumbull, 1773)",
+ "3f323a4": "Painting: the columns of the Roman Forum before the Capitol",
+ "b5e4e41": "Illustration: Caesar on horseback crossing the Rubicon at the head of his troops",
+ "9d89312": "Engraving: the consul Claudius Pulcher has the sacred chickens thrown into the sea before Drepana",
+ "3efedbb": "Painting: the triumph of Marius, legionaries and standards in procession (Giambattista Tiepolo, 1729)",
+ "521b5fe": "Painting: the battle of the Teutoburg Forest, the Germans overwhelm the legions (Otto Albert Koch, 1909)",
+ "3f70bb9": "Painting: Rome in flames beneath a bridge and temples (Hubert Robert, 1785)",
+ "9174ad1": "Painting: the Flavian family descends the steps during the triumph (Lawrence Alma-Tadema, 1885)",
+ "7db8a8a": "Painting: a victorious gladiator awaits the verdict of the Colosseum crowd (Jean-Léon Gérôme, 1872)",
+ "5e50fd7": "Painting: the Praetorians find Claudius hiding behind a curtain and proclaim him emperor (Lawrence Alma-Tadema, 1871)",
+ "06075e3": "Painting: Caracalla and Geta watch the games in a flower-decked amphitheater (Lawrence Alma-Tadema, 1907)",
+ "2806ed3": "Painting: Queen Zenobia of Palmyra addresses her soldiers beneath their standards (Giambattista Tiepolo, about 1730)",
+ "e01cc35": "Painting: a Roman orgy beneath the statues of the ancestors, The Romans of the Decadence (Thomas Couture, 1847)",
+ "32092fd": "Painting: the Appian Way crossing the Roman countryside at sunset (Alexander Ivanov)",
+ "a8e041f": "494 BC<a href=\"#frise\">↑ timeline</a>",
+ "e69ee89": "260 BC<a href=\"#frise\">↑ timeline</a>",
+ "6b2165c": "216 BC<a href=\"#frise\">↑ timeline</a>",
+ "925655c": "59 BC<a href=\"#frise\">↑ timeline</a>",
+ "9b945ae": "49 BC<a href=\"#frise\">↑ timeline</a>",
+ "82d49c8": "44 BC<a href=\"#frise\">↑ timeline</a>",
+ "2250590": "AD 6<a href=\"#frise\">↑ timeline</a>",
+ "5bfbbec": "AD 9<a href=\"#frise\">↑ timeline</a>",
+ "48c1faa": "64<a href=\"#frise\">↑ timeline</a>",
+ "d5f21b7": "83<a href=\"#frise\">↑ timeline</a>",
+ "cce3812": "107<a href=\"#frise\">↑ timeline</a>",
+ "be8dfce": "193<a href=\"#frise\">↑ timeline</a>",
+ "e092560": "212<a href=\"#frise\">↑ timeline</a>",
+ "00e436a": "235 to 284<a href=\"#frise\">↑ timeline</a>",
+ "73499b3": "The 260s<a href=\"#frise\">↑ timeline</a>",
+ "03c598c": "476<a href=\"#frise\">↑ timeline</a>",
+ "_replace": [
+  [
+   "data-date=\"494 av. J.-C.\"",
+   "data-date=\"494 BC\""
+  ],
+  [
+   "data-date=\"260 av. J.-C.\"",
+   "data-date=\"260 BC\""
+  ],
+  [
+   "data-date=\"216 av. J.-C.\"",
+   "data-date=\"216 BC\""
+  ],
+  [
+   "data-date=\"59 av. J.-C.\"",
+   "data-date=\"59 BC\""
+  ],
+  [
+   "data-date=\"49 av. J.-C.\"",
+   "data-date=\"49 BC\""
+  ],
+  [
+   "data-date=\"44 av. J.-C.\"",
+   "data-date=\"44 BC\""
+  ],
+  [
+   "data-date=\"6 apr. J.-C.\"",
+   "data-date=\"AD 6\""
+  ],
+  [
+   "data-date=\"9 apr. J.-C.\"",
+   "data-date=\"AD 9\""
+  ],
+  [
+   "data-date=\"235 à 284\"",
+   "data-date=\"235 to 284\""
+  ],
+  [
+   "data-date=\"Années 260\"",
+   "data-date=\"The 260s\""
+  ],
+  [
+   "'République'",
+   "'Republic'"
+  ],
+  [
+   "'Apogée'",
+   "'Peak'"
+  ],
+  [
+   "'Partage'",
+   "'Split'"
+  ],
+  [
+   "'Chute'",
+   "'Fall'"
+  ],
+  [
+   "'Crise'",
+   "'Crisis'"
+  ],
+  [
+   "`${-t} av.`",
+   "`${-t} BC`"
+  ]
+ ]
+}
