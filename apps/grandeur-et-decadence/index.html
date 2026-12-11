@@ -110,7 +110,8 @@
   .vignette.contain img { object-fit: contain; }
   @media (min-width: 901px) {
     .lesson { display: flex; align-items: center; }
-    .lesson.r { flex-direction: row-reverse; }
+    .lesson.r { flex-direction: row-reverse; justify-content: flex-start; }
+    .lesson.r > .prose { margin-left: 0; }
   }
   @media (max-width: 1100px) { .lesson .vignette { width: 260px; } .vignette img { height: 200px; } }
   @media (max-width: 900px) { .lesson .vignette, .lesson.r .vignette { width: min(340px, 80%); margin: 20px 0 0 28px; } .vignette img { height: 220px; } }
