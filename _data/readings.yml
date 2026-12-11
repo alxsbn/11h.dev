@@ -25,6 +25,24 @@
   note_fr: ""
   note_en: ""
 
+- id: wealth-of-nations
+  year: 1776
+  title_fr: "La Richesse des nations"
+  title_en: "The Wealth of Nations"
+  authors: "Adam Smith"
+  cover: wealth-of-nations.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: etre-et-neant
+  year: 1943
+  title_fr: "L'Être et le Néant"
+  title_en: "Being and Nothingness"
+  authors: "Jean-Paul Sartre"
+  cover: etre-et-neant.jpg
+  note_fr: ""
+  note_en: ""
+
 - id: peter-principle
   year: 1969
   title_fr: "Le Principe de Peter"
@@ -34,11 +52,37 @@
   note_fr: ""
   note_en: ""
 
+- id: the-goal
+  year: 1984
+  title_fr: "Le But"
+  title_en: "The Goal"
+  authors: "Eliyahu M. Goldratt, Jeff Cox"
+  cover: the-goal.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: weapons-of-the-weak
+  year: 1985
+  title_fr: "Weapons of the Weak"
+  authors: "James C. Scott"
+  cover: weapons-of-the-weak.jpg
+  note_fr: ""
+  note_en: ""
+
 - id: data-warehouse-toolkit
   year: 1996
   title_fr: "The Data Warehouse Toolkit"
   authors: "Ralph Kimball"
   cover: data-warehouse-toolkit.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: seeing-like-a-state
+  year: 1998
+  title_fr: "L'Œil de l'État (Seeing Like a State)"
+  title_en: "Seeing Like a State"
+  authors: "James C. Scott"
+  cover: seeing-like-a-state.jpg
   note_fr: ""
   note_en: ""
 
@@ -135,6 +179,14 @@
   title_en: "The Lean Startup"
   authors: "Eric Ries"
   cover: lean-startup.jpg
+  note_fr: ""
+  note_en: ""
+
+- id: race-against-the-machine
+  year: 2011
+  title_fr: "Race Against the Machine"
+  authors: "Erik Brynjolfsson, Andrew McAfee"
+  cover: race-against-the-machine.jpg
   note_fr: ""
   note_en: ""
 
