@@ -287,6 +287,17 @@
   note_en: >-
     A PayPal alumnus explains, very simply, how to understand and find the growth levers that let a company grow.
 
+- id: creative-act
+  year: 2023
+  title_fr: "Créativité : un art de vivre"
+  title_en: "The Creative Act: A Way of Being"
+  authors: "Rick Rubin"
+  cover: creative-act.jpg
+  note_fr: >-
+    Le type de livre que vous pouvez ouvrir à n'importe quelle page et vous dire : « Ah mais oui, c'est vrai, c'est tellement logique ! »
+  note_en: >-
+    The kind of book you can open at any page and think: "Oh, of course, that's true, it makes so much sense!"
+
 - id: taylorisme-augmente
   year: 2025
   title_fr: "Un taylorisme augmenté"
